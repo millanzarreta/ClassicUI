@@ -230,10 +230,10 @@ end
 function CUI_GuildFrame_LinkItem(button, itemID, itemLink)
 	itemLink = itemLink or select(2, C_Item.GetItemInfo(itemID));
 	if ( itemLink ) then
-		if ( ChatEdit_GetActiveWindow() ) then
-			ChatEdit_InsertLink(itemLink);
+		if ( ChatFrameUtil.GetActiveWindow() ) then
+			ChatFrameUtil.InsertLink(itemLink);
 		else
-			ChatFrame_OpenChat(itemLink);
+			ChatFrameUtil.OpenChat(itemLink);
 		end
 	end
 end
@@ -460,10 +460,10 @@ function CUI_GuildEventButton_OnClick(self, button)
 		if Kiosk.IsEnabled() or DISALLOW_FRAME_TOGGLING then
 			return
 		end
-		if ( CalendarFrame ) then
-			CalendarFrame_OpenToGuildEventIndex(self.index);
-		else
+		if ( not CalendarFrame ) then
 			ToggleCalendar();
+		end
+		if ( CalendarFrame and CalendarFrame_OpenToGuildEventIndex and C_Calendar.GetGuildEventSelectionInfo(self.index) ) then
 			CalendarFrame_OpenToGuildEventIndex(self.index);
 		end
 	end

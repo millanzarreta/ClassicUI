@@ -3,6 +3,7 @@ function CUI_GuildNewsFrame_OnLoad(self)
 	self:RegisterEvent("GUILD_NEWS_UPDATE");
 	self:RegisterEvent("GUILD_MOTD");
 	self:RegisterEvent("GUILD_ROSTER_UPDATE");
+	self:RegisterEvent("CALENDAR_UPDATE_GUILD_EVENTS");
 	local fontString = CUI_GuildNewsSetFiltersButton:GetFontString();
 	CUI_GuildNewsSetFiltersButton:SetHeight(fontString:GetHeight() + 4);
 	CUI_GuildNewsSetFiltersButton:SetWidth(fontString:GetWidth() + 4);
@@ -61,7 +62,10 @@ function CUI_GuildNews_Update()
 		button.header:Hide();
 		button:Show();
 		button:Enable();
+		button.index = nil;
 		button.newsInfo = nil;
+		button.newsType = nil;
+		button.isEvent = false;
 		index = offset + i;
 		if( index == haveMOTD ) then
 			if ( motd ~= nil ) then
@@ -71,6 +75,9 @@ function CUI_GuildNews_Update()
 			CUI_GuildNewsButton_SetEvent(button, index - haveMOTD);
 		elseif( index <= numEvents + haveMOTD + numNews  ) then
 			GuildNewsButton_SetNews( button, index - haveMOTD - numEvents  );
+			if not button.newsInfo then
+				button:Hide();
+			end
 		else
 			button:Hide();
 		end
@@ -136,7 +143,8 @@ function CUI_GuildNewsButton_SetEvent( button, event_id )
 	GuildNewsButton_SetText(button, HIGHLIGHT_FONT_COLOR, GUILD_EVENT_FORMAT, displayDay, displayTime, title);
 
 	button.text:SetPoint("LEFT", 24, 0);
-	GuildNewsButton_SetIcon( button, texture);
+	button.icon.type = nil;
+	GuildNewsButton_SetIcon(button, (GUILD_EVENT_TEXTURES and GUILD_EVENT_TEXTURES[eventType]) and eventType or "event", texture);
 	button.index = event_id;
 	button.newsType = NEWS_GUILD_EVENT;
 
@@ -144,7 +152,10 @@ function CUI_GuildNewsButton_SetEvent( button, event_id )
 end
 
 function CUI_GuildNewsButton_OnEnter(self)
-	if not self.newsInfo then
+	if not self.newsInfo and self.newsType ~= NEWS_MOTD then
+		if ( CUI_GuildNewsFrame.activeButton == self ) then
+			CUI_GuildNewsButton_OnLeave(self);
+		end
 		return;
 	end
 
@@ -223,12 +234,13 @@ function CUI_GuildNewsButton_AnchorTooltip(self)
 end
 
 function CUI_GuildNewsButton_OnClick(self, button)
-	if ( button == "RightButton" ) then
+	if ( button == "RightButton" and self.newsInfo and self.index ) then
 		local dropDown = CUI_GuildNewsDropDown;
 		if ( dropDown.newsIndex ~= self.index ) then
 			CloseDropDownMenus();
 		end
 		dropDown.newsIndex = self.index;
+		dropDown.newsInfo = self.newsInfo;
 		dropDown.onHide = CUI_GuildNewsDropDown_OnHide;
 		ToggleDropDownMenu(1, nil, dropDown, "cursor", 3, -3);
 	end
@@ -273,7 +285,7 @@ function CUI_GuildNewsDropDown_Initialize(self)
 		info.text = GUILD_NEWS_VIEW_ACHIEVEMENT;
 		info.arg1 = self.newsInfo.newsDataID;
 		UIDropDownMenu_AddButton(info, UIDROPDOWN_MENU_LEVEL);
-	elseif ( self.newsInfo.newsType == NEWS_ITEM_LOOTED or self.newsInfo.newsType == NEWS_ITEM_CRAFTED or self.newsInfo.newsType == NEWS_ITEM_PURCHASED ) then
+	elseif ( self.newsInfo.newsType == NEWS_ITEM_LOOTED or self.newsInfo.newsType == NEWS_ITEM_CRAFTED or self.newsInfo.newsType == NEWS_ITEM_PURCHASED or self.newsInfo.newsType == NEWS_LEGENDARY_LOOTED ) then
 		info.func = CUI_GuildFrame_LinkItem;
 		info.text = GUILD_NEWS_LINK_ITEM;
 		info.arg1 = self.newsInfo.newsDataID;
@@ -315,15 +327,11 @@ end
 function CUI_GuildNewsFiltersFrame_OnShow(self)
 	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 	local filters = { GetGuildNewsFilters() };
-	for i = 1, #filters do
-		-- skip 8th flag - guild creation
-		local checkbox = self.GuildNewsFilterButtons[i];
-		if ( checkbox ) then
-			if ( filters[i] ) then
-				checkbox:SetChecked(true);
-			else
-				checkbox:SetChecked(false);
-			end
+	for i, checkbox in ipairs(self.GuildNewsFilterButtons) do
+		if ( filters[checkbox:GetID()] ) then
+			checkbox:SetChecked(true);
+		else
+			checkbox:SetChecked(false);
 		end
 	end
 end

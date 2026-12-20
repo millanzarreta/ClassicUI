@@ -54,7 +54,8 @@ function CUI_GuildRosterFrame_OnLoad(self)
 	self:RegisterEvent("GUILD_ROSTER_UPDATE");
 	self:RegisterEvent("GUILD_RECIPE_KNOWN_BY_MEMBERS");
 	self:RegisterEvent("PLAYER_ENTERING_WORLD");
-	CUI_GuildRoster_SetView(GetCVar("guildRosterView"));
+	--CUI_GuildRoster_SetView(GetCVar("guildRosterView"));
+	CUI_GuildRoster_SetView("playerStatus");
 	SetGuildRosterSelection(0);
 	UIDropDownMenu_SetSelectedValue(CUI_GuildRosterViewDropdown, currentGuildView);
 
@@ -145,7 +146,7 @@ function CUI_GuildRoster_Update()
 	local fullName, rank, rankIndex, level, class, zone, note, officernote, online, isAway, classFileName, achievementPoints, achievementRank, isMobile = GetGuildRosterInfo(selectedGuildMember);
 	CUI_GuildFrame.selectedName = fullName;
 	-- If there's a selected guildmember
-	if ( selectedGuildMember > 0 ) then
+	if ( selectedGuildMember and selectedGuildMember > 0 and fullName and rankIndex and guildRankIndex ) then
 		-- Update the guild member details frame
 		if ( isMobile ) then
 			if (isAway == 2) then
@@ -153,7 +154,7 @@ function CUI_GuildRoster_Update()
 			elseif (isAway == 1) then
 				CUI_GuildMemberDetailName:SetText(MOBILE_AWAY_ICON..CUI_GuildFrame.selectedName);
 			else
-				CUI_GuildMemberDetailName:SetText(ChatFrame_GetMobileEmbeddedTexture(73/255, 177/255, 73/255)..CUI_GuildFrame.selectedName);
+				CUI_GuildMemberDetailName:SetText(ChatFrameUtil.GetMobileEmbeddedTexture(73/255, 177/255, 73/255)..CUI_GuildFrame.selectedName);
 			end
 		else
 			CUI_GuildMemberDetailName:SetText(CUI_GuildFrame.selectedName);
@@ -257,7 +258,7 @@ function CUI_GuildRoster_Update()
 				elseif (isAway == 1) then
 					displayedName = MOBILE_AWAY_ICON..displayedName;
 				else
-					displayedName = ChatFrame_GetMobileEmbeddedTexture(73/255, 177/255, 73/255)..displayedName;
+					displayedName = ChatFrameUtil.GetMobileEmbeddedTexture(73/255, 177/255, 73/255)..displayedName;
 				end
 			end
 			button.online = onlineOrMobile;
@@ -495,7 +496,7 @@ function CUI_GuildRoster_UpdateTradeSkills()
 					elseif isAway == 1 then
 						playerDisplayName = MOBILE_AWAY_ICON..playerDisplayName;
 					else
-						playerDisplayName = ChatFrame_GetMobileEmbeddedTexture(73/255, 177/255, 73/255)..playerDisplayName;
+						playerDisplayName = ChatFrameUtil.GetMobileEmbeddedTexture(73/255, 177/255, 73/255)..playerDisplayName;
 					end
 				end
 
@@ -650,7 +651,7 @@ function CUI_GuildRosterViewDropdown_OnClick(self)
 	CUI_GuildRoster_SetView(self.value);
 	C_GuildInfo.GuildRoster();
 	CUI_GuildRoster_Update();
-	SetCVar("guildRosterView", currentGuildView);
+	--SetCVar("guildRosterView", currentGuildView);
 	UIDropDownMenu_SetSelectedValue(CUI_GuildRosterViewDropdown, currentGuildView);
 end
 
@@ -665,9 +666,15 @@ end
 function CUI_GuildMemberRankDropdown_Initialize(self)
 	local numRanks = GuildControlGetNumRanks();
 	local memberIndex = GetGuildRosterSelection();
-	local _, _, memberRankIndex = GetGuildRosterInfo(GetGuildRosterSelection());
-	memberRankIndex = memberRankIndex + 1;  -- adjust to 1-based
+	if ( not memberIndex or memberIndex <= 0 ) then
+		return;
+	end
+	local _, _, memberRankIndex = GetGuildRosterInfo(memberIndex);
 	local _, _, userRankIndex = GetGuildInfo("player");
+	if ( not memberRankIndex or not userRankIndex ) then
+		return;
+	end
+	memberRankIndex = memberRankIndex + 1;  -- adjust to 1-based
 	userRankIndex = userRankIndex + 1;	-- adjust to 1-based
 
 	local highestRank = userRankIndex + 1;
@@ -702,7 +709,14 @@ function CUI_GuildMemberRankDropdown_Initialize(self)
 end
 
 function CUI_GuildMemberRankDropdown_OnClick(self, newRankIndex)
-	local fullName, rank, rankIndex = GetGuildRosterInfo(GetGuildRosterSelection());
+	local memberIndex = GetGuildRosterSelection();
+	if ( not memberIndex or memberIndex <= 0 ) then
+		return;
+	end
+	local fullName, rank, rankIndex = GetGuildRosterInfo(memberIndex);
+	if ( not rankIndex ) then
+		return;
+	end
 	rankIndex = rankIndex + 1;
 	if ( rankIndex ~= newRankIndex ) then
 		--SetGuildMemberRank(GetGuildRosterSelection(), newRankIndex);	-- removed because is restricted-protected

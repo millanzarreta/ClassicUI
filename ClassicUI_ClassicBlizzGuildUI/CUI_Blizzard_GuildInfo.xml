@@ -378,7 +378,7 @@
 				</Anchors>
 				<Scripts>
 					<OnClick>
-						CUI_GuildFramePopup_Toggle(GuildLogFrame);
+						CUI_GuildFramePopup_Toggle(CUI_GuildLogFrame);
 					</OnClick>
 				</Scripts>
 			</Button>
@@ -498,7 +498,7 @@
 			</OnHide>
 		</Scripts>
 	</Frame>
-	<Frame name="GuildLogFrame" toplevel="true" frameStrata="DIALOG" enableMouse="true" hidden="true" parent="CUI_GuildFrame" inherits="TranslucentFrameTemplate">
+	<Frame name="CUI_GuildLogFrame" toplevel="true" frameStrata="DIALOG" enableMouse="true" hidden="true" parent="CUI_GuildFrame" inherits="TranslucentFrameTemplate">
 		<Size>
 			<AbsDimension x="384" y="0"/>
 		</Size>

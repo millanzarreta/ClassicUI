@@ -1,7 +1,7 @@
-## Interface: 120100
+## Interface: 120107
 ## Title: ClassicUI [|cffeda55fClassicBlizzGuildUI|r]
 ## Author: millanzarreta
-## Version: 3.0.2
+## Version: 3.0.3
 ## IconTexture: Interface\Addons\ClassicUI_ClassicBlizzGuildUI\micon
 ## Notes: ClassicUI: [|cffeda55fClassicBlizzGuildUI|r] Module
 ## Notes-esES: ClassicUI: Modulo [|cffeda55fClassicBlizzGuildUI|r]

@@ -176,7 +176,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -213,8 +213,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.MainMenuBar.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.MainMenuBar.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle == 1) and ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[0]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -230,7 +265,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseOldHotKeyTextStyle = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -246,7 +281,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -262,7 +297,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -278,7 +313,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 8,
+									order = 9,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -294,7 +329,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellHighlightTexture = {
-									order = 9,
+									order = 10,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -310,7 +345,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewFlyoutBorder = {
-									order = 10,
+									order = 11,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -326,7 +361,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellActivationAlert = {
-									order = 11,
+									order = 12,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -342,7 +377,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0NeverReduceSpellActivationAlert = {
-									order = 12,
+									order = 13,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -358,7 +393,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewTargetReticleAnimFrame = {
-									order = 13,
+									order = 14,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -374,7 +409,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewInterruptDisplay = {
-									order = 14,
+									order = 15,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -390,7 +425,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellCastAnimFrame = {
-									order = 15,
+									order = 16,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -406,7 +441,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewAutoCastOverlay = {
-									order = 16,
+									order = 17,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -422,7 +457,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCooldownFlash = {
-									order = 17,
+									order = 18,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -438,7 +473,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0HideCooldownBlingAnim = {
-									order = 18,
+									order = 19,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -454,7 +489,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewChargeCooldownEdgeTexture = {
-									order = 19,
+									order = 20,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.MainMenuBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -577,7 +612,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -614,8 +649,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.SpellFlyoutButtons.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.SpellFlyoutButtons.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle == 1) and ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[6]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -631,7 +701,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									type = "toggle",
@@ -647,7 +717,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									type = "toggle",
@@ -663,7 +733,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									type = "toggle",
@@ -679,7 +749,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCooldownFlash = {
-									order = 8,
+									order = 9,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									type = "toggle",
@@ -695,7 +765,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0HideCooldownBlingAnim = {
-									order = 9,
+									order = 10,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									type = "toggle",
@@ -711,7 +781,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewChargeCooldownEdgeTexture = {
-									order = 10,
+									order = 11,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.SpellFlyoutButtons.BLStyle ~= 0) end,
 									type = "toggle",
@@ -829,7 +899,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -866,8 +936,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.OverrideActionBar.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.OverrideActionBar.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle == 1) and ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[7]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -883,7 +988,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseOldHotKeyTextStyle = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -899,7 +1004,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -915,7 +1020,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -931,7 +1036,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 8,
+									order = 9,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -947,7 +1052,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellHighlightTexture = {
-									order = 9,
+									order = 10,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -963,7 +1068,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewFlyoutBorder = {
-									order = 10,
+									order = 11,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -979,7 +1084,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellActivationAlert = {
-									order = 11,
+									order = 12,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -995,7 +1100,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewTargetReticleAnimFrame = {
-									order = 12,
+									order = 13,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -1011,7 +1116,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewInterruptDisplay = {
-									order = 13,
+									order = 14,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -1027,7 +1132,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellCastAnimFrame = {
-									order = 14,
+									order = 15,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -1043,7 +1148,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewAutoCastOverlay = {
-									order = 15,
+									order = 16,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -1059,7 +1164,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCooldownFlash = {
-									order = 16,
+									order = 17,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -1075,7 +1180,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0HideCooldownBlingAnim = {
-									order = 17,
+									order = 18,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -1091,7 +1196,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewChargeCooldownEdgeTexture = {
-									order = 18,
+									order = 19,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.OverrideActionBar.BLStyle ~= 0) end,
 									type = "toggle",
@@ -3619,43 +3724,28 @@ ClassicUI.optionsTable = {
 										ClassicUI.cached_db_profile.barsConfig_MicroButtons_HousingMicroButton_classicNotificationMicroButton = value
 										if (ClassicUI:IsEnabled()) then
 											if (value) then
-												if not(ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_Init) then
-													hooksecurefunc(HousingTutorialsNewPipMixin, "Init", ClassicUI.hook_HousingMicroButton_HousingTutorialsNewPipMixin_Init)
-													ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_Init = true
-												end
-												if not(ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_OnHousingDashboardToggled) then
-													hooksecurefunc(HousingTutorialsNewPipMixin, "OnHousingDashboardToggled", ClassicUI.hook_HousingMicroButton_HousingTutorialsNewPipMixin_OnHousingDashboardToggled)
-													ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_OnHousingDashboardToggled = true
+												if not(ClassicUI.hooked_HousingMicroButton_SetHasNotification) then
+													hooksecurefunc(HousingMicroButton, "SetHasNotification", ClassicUI.hook_HousingMicroButton_SetHasNotification)
+													ClassicUI.hooked_HousingMicroButton_SetHasNotification = true
 												end
 												HousingMicroButton.CUI_NotificationOverlay:SetAlpha(1)
-												HousingMicroButton.CUI_NotificationOverlay:SetShown(HousingMicroButton.NotificationOverlay:IsShown())
+												HousingMicroButton.CUI_NotificationOverlay:Show()
 												HousingMicroButton.NotificationOverlay:SetAlpha(0)
-												HousingMicroButton.NotificationOverlay:Hide()
-												if (ClassicUI.showingTempHousingNotification or (not(ClassicUI.showingTempHousingNotification) and not(HousingMicroButton.CUI_NotificationOverlay:IsShown()))) then
-													HousingMicroButton.CUI_NotificationOverlay:Show()
-													ClassicUI.showingTempHousingNotification = GetTime() + 1.9
+												if not HousingMicroButton:HasNotification() then
+													local previewEnds = GetTime() + 2
+													ClassicUI.showingTempHousingNotification = previewEnds
 													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempHousingNotification) then
-															HousingMicroButton.CUI_NotificationOverlay:Hide()
+														if (ClassicUI.showingTempHousingNotification == previewEnds) then
 															ClassicUI.showingTempHousingNotification = nil
+															HousingMicroButton.CUI_NotificationOverlay:SetShown(ClassicUI.cached_db_profile.barsConfig_MicroButtons_HousingMicroButton_classicNotificationMicroButton and HousingMicroButton:HasNotification())
 														end
 													end)
 												end
 											else
+												ClassicUI.showingTempHousingNotification = nil
 												HousingMicroButton.NotificationOverlay:SetAlpha(1)
-												HousingMicroButton.NotificationOverlay:SetShown(HousingMicroButton.CUI_NotificationOverlay:IsShown())
 												HousingMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 												HousingMicroButton.CUI_NotificationOverlay:Hide()
-												if (ClassicUI.showingTempHousingNotification or (not(ClassicUI.showingTempHousingNotification) and not(HousingMicroButton.NotificationOverlay:IsShown()))) then
-													HousingMicroButton.NotificationOverlay:Show()
-													ClassicUI.showingTempHousingNotification = GetTime() + 1.9
-													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempHousingNotification) then
-															HousingMicroButton.NotificationOverlay:Hide()
-															ClassicUI.showingTempHousingNotification = nil
-														end
-													end)
-												end
 											end
 										end
 									end,
@@ -4034,39 +4124,28 @@ ClassicUI.optionsTable = {
 										ClassicUI.cached_db_profile.barsConfig_MicroButtons_GuildMicroButton_classicNotificationMicroButton = value
 										if (ClassicUI:IsEnabled()) then
 											if (value) then
-												if not(ClassicUI.hooked_GuildMicroButton_UpdateNotificationIcon) then
-													hooksecurefunc(GuildMicroButton, "UpdateNotificationIcon", ClassicUI.hook_GuildMicroButton_UpdateNotificationIcon)
-													ClassicUI.hooked_GuildMicroButton_UpdateNotificationIcon = true
+												if not(ClassicUI.hooked_GuildMicroButton_SetHasNotification) then
+													hooksecurefunc(GuildMicroButton, "SetHasNotification", ClassicUI.hook_GuildMicroButton_SetHasNotification)
+													ClassicUI.hooked_GuildMicroButton_SetHasNotification = true
 												end
 												GuildMicroButton.CUI_NotificationOverlay:SetAlpha(1)
-												GuildMicroButton.CUI_NotificationOverlay:SetShown(GuildMicroButton.NotificationOverlay:IsShown())
+												GuildMicroButton.CUI_NotificationOverlay:Show()
 												GuildMicroButton.NotificationOverlay:SetAlpha(0)
-												GuildMicroButton.NotificationOverlay:Hide()
-												if (ClassicUI.showingTempGuildNotification or (not(ClassicUI.showingTempGuildNotification) and not(GuildMicroButton.CUI_NotificationOverlay:IsShown()))) then
-													GuildMicroButton.CUI_NotificationOverlay:Show()
-													ClassicUI.showingTempGuildNotification = GetTime() + 1.9
+												if not GuildMicroButton:HasNotification() then
+													local previewEnds = GetTime() + 2
+													ClassicUI.showingTempGuildNotification = previewEnds
 													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempGuildNotification) then
-															GuildMicroButton.CUI_NotificationOverlay:Hide()
+														if (ClassicUI.showingTempGuildNotification == previewEnds) then
 															ClassicUI.showingTempGuildNotification = nil
+															GuildMicroButton.CUI_NotificationOverlay:SetShown(ClassicUI.cached_db_profile.barsConfig_MicroButtons_GuildMicroButton_classicNotificationMicroButton and GuildMicroButton:HasNotification())
 														end
 													end)
 												end
 											else
+												ClassicUI.showingTempGuildNotification = nil
 												GuildMicroButton.NotificationOverlay:SetAlpha(1)
-												GuildMicroButton.NotificationOverlay:SetShown(GuildMicroButton.CUI_NotificationOverlay:IsShown())
 												GuildMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 												GuildMicroButton.CUI_NotificationOverlay:Hide()
-												if (ClassicUI.showingTempGuildNotification or (not(ClassicUI.showingTempGuildNotification) and not(GuildMicroButton.NotificationOverlay:IsShown()))) then
-													GuildMicroButton.NotificationOverlay:Show()
-													ClassicUI.showingTempGuildNotification = GetTime() + 1.9
-													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempGuildNotification) then
-															GuildMicroButton.NotificationOverlay:Hide()
-															ClassicUI.showingTempGuildNotification = nil
-														end
-													end)
-												end
 											end
 										end
 									end,
@@ -4102,7 +4181,7 @@ ClassicUI.optionsTable = {
 											openErr = true
 										end
 										if (openErr) then
-											message(L['goToGuildPanelOptionsPanelErr']..' \''..L['ClassicUI']..'\' => \''..L['Extra Options']..'\' => \''..L['Guild Panel Mode']..'\'')
+											SetBasicMessageDialogText(L['goToGuildPanelOptionsPanelErr']..' \''..L['ClassicUI']..'\' => \''..L['Extra Options']..'\' => \''..L['Guild Panel Mode']..'\'', true)
 										end
 									end
 								},
@@ -5273,39 +5352,28 @@ ClassicUI.optionsTable = {
 										ClassicUI.cached_db_profile.barsConfig_MicroButtons_EJMicroButton_classicNotificationMicroButton = value
 										if (ClassicUI:IsEnabled()) then
 											if (value) then
-												if not(ClassicUI.hooked_EJMicroButton_UpdateNotificationIcon) then
-													hooksecurefunc(EJMicroButton, "UpdateNotificationIcon", ClassicUI.hook_EJMicroButton_UpdateNotificationIcon)
-													ClassicUI.hooked_EJMicroButton_UpdateNotificationIcon = true
+												if not(ClassicUI.hooked_EJMicroButton_SetHasNotification) then
+													hooksecurefunc(EJMicroButton, "SetHasNotification", ClassicUI.hook_EJMicroButton_SetHasNotification)
+													ClassicUI.hooked_EJMicroButton_SetHasNotification = true
 												end
 												EJMicroButton.CUI_NotificationOverlay:SetAlpha(1)
-												EJMicroButton.CUI_NotificationOverlay:SetShown(EJMicroButton.NotificationOverlay:IsShown())
+												EJMicroButton.CUI_NotificationOverlay:Show()
 												EJMicroButton.NotificationOverlay:SetAlpha(0)
-												EJMicroButton.NotificationOverlay:Hide()
-												if (ClassicUI.showingTempEJNotification or (not(ClassicUI.showingTempEJNotification) and not(EJMicroButton.CUI_NotificationOverlay:IsShown()))) then
-													EJMicroButton.CUI_NotificationOverlay:Show()
-													ClassicUI.showingTempEJNotification = GetTime() + 1.9
+												if not EJMicroButton:HasNotification() then
+													local previewEnds = GetTime() + 2
+													ClassicUI.showingTempEJNotification = previewEnds
 													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempEJNotification) then
-															EJMicroButton.CUI_NotificationOverlay:Hide()
+														if (ClassicUI.showingTempEJNotification == previewEnds) then
 															ClassicUI.showingTempEJNotification = nil
+															EJMicroButton.CUI_NotificationOverlay:SetShown(ClassicUI.cached_db_profile.barsConfig_MicroButtons_EJMicroButton_classicNotificationMicroButton and EJMicroButton:HasNotification())
 														end
 													end)
 												end
 											else
+												ClassicUI.showingTempEJNotification = nil
 												EJMicroButton.NotificationOverlay:SetAlpha(1)
-												EJMicroButton.NotificationOverlay:SetShown(EJMicroButton.CUI_NotificationOverlay:IsShown())
 												EJMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 												EJMicroButton.CUI_NotificationOverlay:Hide()
-												if (ClassicUI.showingTempEJNotification or (not(ClassicUI.showingTempEJNotification) and not(EJMicroButton.NotificationOverlay:IsShown()))) then
-													EJMicroButton.NotificationOverlay:Show()
-													ClassicUI.showingTempEJNotification = GetTime() + 1.9
-													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempEJNotification) then
-															EJMicroButton.NotificationOverlay:Hide()
-															ClassicUI.showingTempEJNotification = nil
-														end
-													end)
-												end
 											end
 										end
 									end,
@@ -6025,8 +6093,46 @@ ClassicUI.optionsTable = {
 										end
 									end,
 								},
-								xOffsetMicroButton = {
+								classicNotificationMicroButton = {
 									order = 20,
+									type = "toggle",
+									name = L['classicNotificationMicroButton'],
+									desc = L['classicNotificationMicroButtonDesc'],
+									width = "double",
+									get = function() return ClassicUI.db.profile.barsConfig.MicroButtons.StoreMicroButton.classicNotificationMicroButton end,
+									set = function(_,value)
+										ClassicUI.db.profile.barsConfig.MicroButtons.StoreMicroButton.classicNotificationMicroButton = value
+										ClassicUI.cached_db_profile.barsConfig_MicroButtons_StoreMicroButton_classicNotificationMicroButton = value
+										if (ClassicUI:IsEnabled()) then
+											if (value) then
+												if not(ClassicUI.hooked_StoreMicroButton_SetHasNotification) then
+													hooksecurefunc(StoreMicroButton, "SetHasNotification", ClassicUI.hook_StoreMicroButton_SetHasNotification)
+													ClassicUI.hooked_StoreMicroButton_SetHasNotification = true
+												end
+												StoreMicroButton.CUI_NotificationOverlay:SetAlpha(1)
+												StoreMicroButton.CUI_NotificationOverlay:Show()
+												StoreMicroButton.NotificationOverlay:SetAlpha(0)
+												if not StoreMicroButton:HasNotification() then
+													local previewEnds = GetTime() + 2
+													ClassicUI.showingTempStoreNotification = previewEnds
+													C_Timer.After(2, function()
+														if (ClassicUI.showingTempStoreNotification == previewEnds) then
+															ClassicUI.showingTempStoreNotification = nil
+															StoreMicroButton.CUI_NotificationOverlay:SetShown(ClassicUI.cached_db_profile.barsConfig_MicroButtons_StoreMicroButton_classicNotificationMicroButton and StoreMicroButton:HasNotification())
+														end
+													end)
+												end
+											else
+												ClassicUI.showingTempStoreNotification = nil
+												StoreMicroButton.NotificationOverlay:SetAlpha(1)
+												StoreMicroButton.CUI_NotificationOverlay:SetAlpha(0)
+												StoreMicroButton.CUI_NotificationOverlay:Hide()
+											end
+										end
+									end,
+								},
+								xOffsetMicroButton = {
+									order = 21,
 									type = "range",
 									softMin = -500,
 									softMax = 500,
@@ -6043,7 +6149,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								yOffsetMicroButton = {
-									order = 21,
+									order = 22,
 									type = "range",
 									softMin = -500,
 									softMax = 500,
@@ -6060,7 +6166,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								alphaMicroButton = {
-									order = 22,
+									order = 23,
 									type = "range",
 									softMin = 0,
 									softMax = 1,
@@ -6090,7 +6196,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								iconMicroButton = {
-									order = 23,
+									order = 24,
 									type = "select",
 									style = "radio",
 									name = L['iconMicroButton'],
@@ -6406,39 +6512,28 @@ ClassicUI.optionsTable = {
 										ClassicUI.cached_db_profile.barsConfig_MicroButtons_MainMenuMicroButton_classicNotificationMicroButton = value
 										if (ClassicUI:IsEnabled()) then
 											if (value) then
-												if not(ClassicUI.hooked_MainMenuMicroButton_UpdateNotificationIcon) then
-													hooksecurefunc(MainMenuMicroButton, "UpdateNotificationIcon", ClassicUI.hook_MainMenuMicroButton_UpdateNotificationIcon)
-													ClassicUI.hooked_MainMenuMicroButton_UpdateNotificationIcon = true
+												if not(ClassicUI.hooked_MainMenuMicroButton_SetHasNotification) then
+													hooksecurefunc(MainMenuMicroButton, "SetHasNotification", ClassicUI.hook_MainMenuMicroButton_SetHasNotification)
+													ClassicUI.hooked_MainMenuMicroButton_SetHasNotification = true
 												end
 												MainMenuMicroButton.CUI_NotificationOverlay:SetAlpha(1)
-												MainMenuMicroButton.CUI_NotificationOverlay:SetShown(MainMenuMicroButton.NotificationOverlay:IsShown())
+												MainMenuMicroButton.CUI_NotificationOverlay:Show()
 												MainMenuMicroButton.NotificationOverlay:SetAlpha(0)
-												MainMenuMicroButton.NotificationOverlay:Hide()
-												if (ClassicUI.showingTempMainMenuNotification or (not(ClassicUI.showingTempMainMenuNotification) and not(MainMenuMicroButton.CUI_NotificationOverlay:IsShown()))) then
-													MainMenuMicroButton.CUI_NotificationOverlay:Show()
-													ClassicUI.showingTempMainMenuNotification = GetTime() + 1.9
+												if not MainMenuMicroButton:HasNotification() then
+													local previewEnds = GetTime() + 2
+													ClassicUI.showingTempMainMenuNotification = previewEnds
 													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempMainMenuNotification) then
-															MainMenuMicroButton.CUI_NotificationOverlay:Hide()
+														if (ClassicUI.showingTempMainMenuNotification == previewEnds) then
 															ClassicUI.showingTempMainMenuNotification = nil
+															MainMenuMicroButton.CUI_NotificationOverlay:SetShown(ClassicUI.cached_db_profile.barsConfig_MicroButtons_MainMenuMicroButton_classicNotificationMicroButton and MainMenuMicroButton:HasNotification())
 														end
 													end)
 												end
 											else
+												ClassicUI.showingTempMainMenuNotification = nil
 												MainMenuMicroButton.NotificationOverlay:SetAlpha(1)
-												MainMenuMicroButton.NotificationOverlay:SetShown(MainMenuMicroButton.CUI_NotificationOverlay:IsShown())
 												MainMenuMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 												MainMenuMicroButton.CUI_NotificationOverlay:Hide()
-												if (ClassicUI.showingTempMainMenuNotification or (not(ClassicUI.showingTempMainMenuNotification) and not(MainMenuMicroButton.NotificationOverlay:IsShown()))) then
-													MainMenuMicroButton.NotificationOverlay:Show()
-													ClassicUI.showingTempMainMenuNotification = GetTime() + 1.9
-													C_Timer.After(2, function()
-														if (GetTime() > ClassicUI.showingTempMainMenuNotification) then
-															MainMenuMicroButton.NotificationOverlay:Hide()
-															ClassicUI.showingTempMainMenuNotification = nil
-														end
-													end)
-												end
 											end
 										end
 									end,
@@ -6837,7 +6932,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -6874,8 +6969,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.BottomMultiActionBars.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.BottomMultiActionBars.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle == 1) and ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[1]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -6891,7 +7021,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseOldHotKeyTextStyle = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -6907,7 +7037,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -6923,7 +7053,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -6939,7 +7069,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 8,
+									order = 9,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -6955,7 +7085,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellHighlightTexture = {
-									order = 9,
+									order = 10,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -6971,7 +7101,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewFlyoutBorder = {
-									order = 10,
+									order = 11,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -6987,7 +7117,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellActivationAlert = {
-									order = 11,
+									order = 12,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7003,7 +7133,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0NeverReduceSpellActivationAlert = {
-									order = 12,
+									order = 13,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7019,7 +7149,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewTargetReticleAnimFrame = {
-									order = 13,
+									order = 14,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7035,7 +7165,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewInterruptDisplay = {
-									order = 14,
+									order = 15,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7051,7 +7181,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellCastAnimFrame = {
-									order = 15,
+									order = 16,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7067,7 +7197,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewAutoCastOverlay = {
-									order = 16,
+									order = 17,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7083,7 +7213,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCooldownFlash = {
-									order = 17,
+									order = 18,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7099,7 +7229,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0HideCooldownBlingAnim = {
-									order = 18,
+									order = 19,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7115,7 +7245,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewChargeCooldownEdgeTexture = {
-									order = 19,
+									order = 20,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.BottomMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7291,7 +7421,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -7328,8 +7458,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.RightMultiActionBars.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.RightMultiActionBars.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle == 1) and ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[2]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -7345,7 +7510,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseOldHotKeyTextStyle = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7361,7 +7526,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7377,7 +7542,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7393,7 +7558,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 8,
+									order = 9,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7409,7 +7574,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellHighlightTexture = {
-									order = 9,
+									order = 10,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7425,7 +7590,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewFlyoutBorder = {
-									order = 10,
+									order = 11,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7441,7 +7606,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellActivationAlert = {
-									order = 11,
+									order = 12,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7457,7 +7622,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0NeverReduceSpellActivationAlert = {
-									order = 12,
+									order = 13,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7473,7 +7638,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewTargetReticleAnimFrame = {
-									order = 13,
+									order = 14,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7489,7 +7654,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewInterruptDisplay = {
-									order = 14,
+									order = 15,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7505,7 +7670,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellCastAnimFrame = {
-									order = 15,
+									order = 16,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7521,7 +7686,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewAutoCastOverlay = {
-									order = 16,
+									order = 17,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7537,7 +7702,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCooldownFlash = {
-									order = 17,
+									order = 18,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7553,7 +7718,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0HideCooldownBlingAnim = {
-									order = 18,
+									order = 19,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7569,7 +7734,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewChargeCooldownEdgeTexture = {
-									order = 19,
+									order = 20,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.RightMultiActionBars.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7775,7 +7940,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -7812,8 +7977,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.PetActionBarFrame.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.PetActionBarFrame.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle == 1) and ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[3]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -7829,7 +8029,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseOldHotKeyTextStyle = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7845,7 +8045,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7861,7 +8061,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7877,7 +8077,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 8,
+									order = 9,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7893,7 +8093,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewSpellHighlightTexture = {
-									order = 9,
+									order = 10,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7909,7 +8109,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewAutoCastOverlay = {
-									order = 10,
+									order = 11,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7925,7 +8125,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCooldownFlash = {
-									order = 11,
+									order = 12,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -7941,7 +8141,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0HideCooldownBlingAnim = {
-									order = 12,
+									order = 13,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PetActionBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8213,7 +8413,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -8250,8 +8450,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.StanceBarFrame.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.StanceBarFrame.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle == 1) and ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[4]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -8267,7 +8502,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseOldHotKeyTextStyle = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8283,7 +8518,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8299,7 +8534,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8315,7 +8550,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 8,
+									order = 9,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8331,7 +8566,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCooldownFlash = {
-									order = 9,
+									order = 10,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8347,7 +8582,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0HideCooldownBlingAnim = {
-									order = 10,
+									order = 11,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.StanceBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8535,7 +8770,7 @@ ClassicUI.optionsTable = {
 									type = "description",
 									order = 2,
 									name = " ",
-									width = 0.45
+									width = "full"
 								},
 								BLNormalTextureAlpha = {
 									order = 3,
@@ -8572,8 +8807,43 @@ ClassicUI.optionsTable = {
 										end
 									end
 								},
-								BLStyle0AllowNewBackgroundArt = {
+								BLCooldownFrameAlpha = {
 									order = 4,
+									type = "range",
+									softMin = 0,
+									softMax = 1,
+									min = 0,
+									max = 1,
+									step = 0.01,
+									bigStep = 0.02,
+									name = L['Cooldown Swipe Alpha'],
+									desc = function()
+										if (ClassicUI.db ~= nil) then
+											if (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle == 1) then
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.PossessBarFrame.BLStyle1CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											else
+												return string.gsub(string.gsub(L['CooldownSwipeAlphaDesc'], "%$%$%*0%*%$%$", ClassicUI.db.defaults.profile.barsConfig.PossessBarFrame.BLStyle0CooldownFrameAlpha, 1), "%$%$%*1%*%$%$", ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA)
+											end
+										else
+											return L['Cooldown Swipe Alpha']
+										end
+									end,
+									get = function()
+										return (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle == 1) and ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle1CooldownFrameAlpha or ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle0CooldownFrameAlpha
+									end,
+									set = function(_,value)
+										if (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle == 1) then
+											ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle1CooldownFrameAlpha = value
+										else
+											ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle0CooldownFrameAlpha = value
+										end
+										if (ClassicUI:IsEnabled()) then
+											ClassicUI.LayoutGroupActionButtons({[5]=true})
+										end
+									end
+								},
+								BLStyle0AllowNewBackgroundArt = {
+									order = 5,
 									type = "toggle",
 									name = L['BLStyle0AllowNewBackgroundArt'],
 									desc = L['BLStyle0AllowNewBackgroundArtDesc'],
@@ -8589,7 +8859,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewPushedTexture = {
-									order = 5,
+									order = 6,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8605,7 +8875,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewCheckedTexture = {
-									order = 6,
+									order = 7,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8621,7 +8891,7 @@ ClassicUI.optionsTable = {
 									end
 								},
 								BLStyle0UseNewHighlightTexture = {
-									order = 7,
+									order = 8,
 									disabled = function() return (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle ~= 0) end,
 									hidden = function() return (ClassicUI.db.profile.barsConfig.PossessBarFrame.BLStyle ~= 0) end,
 									type = "toggle",
@@ -8675,7 +8945,7 @@ ClassicUI.optionsTable = {
 								ClassicUI.db.profile.barsConfig.DoubleLowerStatusBar.expBarAlwaysShowRestedBar = value
 								if (ClassicUI:IsEnabled()) then
 									for _, bar in pairs(ClassicUI.STBMbars) do
-										if (bar.priority == 3 and bar.ExhaustionTick and bar.ExhaustionTick.UpdateTickPosition) then
+										if (bar.priority == 4 and bar.ExhaustionTick and bar.ExhaustionTick.UpdateTickPosition) then
 											bar.ExhaustionTick:UpdateTickPosition()
 										end
 									end
@@ -9978,8 +10248,6 @@ ClassicUI.optionsTable = {
 													MinimapCluster.IndicatorFrame:SetPoint("TOPRIGHT", MinimapCluster, "TOPRIGHT", 7, -59)
 													GameTimeFrame:SetSize(50, 50)
 													GameTimeFrame:GetFontString():SetScale(1.25)
-													GameTimeTexture:Show()
-													GameTimeFrame:GetNormalTexture():SetAlpha(0)
 													TimeManagerClockTicker:SetPoint("CENTER", TimeManagerClockButton, "CENTER", 1, 0)
 													TimeManagerClockButtonBackground:SetTexture("Interface\\Addons\\ClassicUI\\Textures\\ClockBackground-classic")
 													Minimap.ZoomIn:SetPoint("CENTER", MinimapBackdrop, "CENTER", 77, -13)
@@ -9989,8 +10257,6 @@ ClassicUI.optionsTable = {
 													MinimapCluster.IndicatorFrame:SetPoint("TOPRIGHT", MinimapCluster, "TOPRIGHT", 7, -74)
 													GameTimeFrame:SetSize(40, 40)
 													GameTimeFrame:GetFontString():SetScale(1)
-													GameTimeTexture:Hide()
-													GameTimeFrame:GetNormalTexture():SetAlpha(1)
 													TimeManagerClockTicker:SetPoint("CENTER", TimeManagerClockButton, "CENTER", 3, 1)
 													TimeManagerClockButtonBackground:SetTexture("Interface\\TimeManager\\ClockBackground")
 													Minimap.ZoomIn:SetPoint("CENTER", MinimapBackdrop, "CENTER", 71, -20)
@@ -10000,13 +10266,12 @@ ClassicUI.optionsTable = {
 													MinimapCluster.IndicatorFrame:SetPoint("TOPRIGHT", MinimapCluster, "TOPRIGHT", 7, -59)
 													GameTimeFrame:SetSize(40, 40)
 													GameTimeFrame:GetFontString():SetScale(1)
-													GameTimeTexture:Hide()
-													GameTimeFrame:GetNormalTexture():SetAlpha(1)
 													TimeManagerClockTicker:SetPoint("CENTER", TimeManagerClockButton, "CENTER", 3, 1)
 													TimeManagerClockButtonBackground:SetTexture("Interface\\TimeManager\\ClockBackground")
 													Minimap.ZoomIn:SetPoint("CENTER", MinimapBackdrop, "CENTER", 72, -25)
 													Minimap.ZoomOut:SetPoint("CENTER", MinimapBackdrop, "CENTER", 50, -43)
 												end
+												ClassicUI:UpdateMinimapCalendarIcon()
 												ClassicUI:RepositionAddonCompartmentFrame()
 											end
 										end
@@ -10029,13 +10294,7 @@ ClassicUI.optionsTable = {
 										if (ClassicUI.db.profile.extraFrames.Minimap.calendarIconType ~= value) then
 											ClassicUI.db.profile.extraFrames.Minimap.calendarIconType = value
 											if (ClassicUI.db.profile.extraFrames.Minimap.enabled) then
-												if (value == 1) then
-													GameTimeTexture:Show()
-													GameTimeFrame:GetNormalTexture():SetAlpha(0)
-												else
-													GameTimeTexture:Hide()
-													GameTimeFrame:GetNormalTexture():SetAlpha(1)
-												end
+												ClassicUI:UpdateMinimapCalendarIcon()
 											end
 										end
 									end
@@ -10425,9 +10684,9 @@ ClassicUI.optionsTable = {
 										QueueStatusButton:SetFrameStrata("MEDIUM")
 										QueueStatusButton:SetFrameLevel(53)
 									else
-										QueueStatusButton:SetParent(MicroMenuContainer)
-										if MicroMenu ~= nil and MicroMenuContainer~= nil then
-											QueueStatusButton:UpdatePosition(MicroMenuContainer:GetPosition(), MicroMenu.isHorizontal)
+										QueueStatusButton:SetParent(UIParent)
+										if QueueStatusButton:IsInitialized() then
+											QueueStatusButton:ApplySystemAnchor()
 										end
 										QueueStatusButton:SetFrameStrata("MEDIUM")
 										QueueStatusButton:SetFrameLevel(2)
@@ -10465,9 +10724,7 @@ ClassicUI.optionsTable = {
 										QueueStatusButton:ClearAllPoints()
 										QueueStatusButton:SetPoint("BOTTOMLEFT", MicroButtonAndBagsBar, "BOTTOMLEFT", -45 + value, 4 - ClassicUI.MICROBUTTONANDBAGSBAR_CUI_OFFSET_Y + ClassicUI.db.profile.extraFrames.Minimap.yOffsetQueueButton)
 									else
-										if MicroMenu ~= nil and MicroMenuContainer~= nil then
-											QueueStatusButton:UpdatePosition(MicroMenuContainer:GetPosition(), MicroMenu.isHorizontal)
-										end
+										QueueStatusButton:UpdateDefaultAnchor()
 									end
 								end
 							end
@@ -10497,9 +10754,7 @@ ClassicUI.optionsTable = {
 										QueueStatusButton:ClearAllPoints()
 										QueueStatusButton:SetPoint("BOTTOMLEFT", MicroButtonAndBagsBar, "BOTTOMLEFT", -45 + ClassicUI.db.profile.extraFrames.Minimap.xOffsetQueueButton, 4 - ClassicUI.MICROBUTTONANDBAGSBAR_CUI_OFFSET_Y + value)
 									else
-										if MicroMenu ~= nil and MicroMenuContainer~= nil then
-											QueueStatusButton:UpdatePosition(MicroMenuContainer:GetPosition(), MicroMenu.isHorizontal)
-										end
+										QueueStatusButton:UpdateDefaultAnchor()
 									end
 								end
 							end
@@ -10524,6 +10779,83 @@ ClassicUI.optionsTable = {
 									ClassicUI:QueueButtonSetBigSize()
 								else
 									ClassicUI:QueueButtonSetSmallSize()
+								end
+							end
+						},
+						Spacer9 = {
+							type = "description",
+							order = 23,
+							name = ""
+						},
+						Header3 = {
+							type = 'header',
+							order = 24,
+							name = L['MinimapPlayerCoords'] or SETTINGS_MAP_COORDS_SECTION
+						},
+						minimapShowPlayerCoords = {
+							order = 25,
+							type = "toggle",
+							name = SETTINGS_MINIMAP_PLAYER_COORDS or "minimapShowPlayerCoords",
+							desc = (SETTINGS_MINIMAP_PLAYER_COORDS_TOOLTIP or L['Minimap']).."\n\nBlizzard CVar: minimapShowPlayerCoords",
+							width = "full",
+							get = function() return GetCVarBool("minimapShowPlayerCoords") end,
+							set = function(_,value)
+								SetCVar("minimapShowPlayerCoords", value)
+							end
+						},
+						coordsByTenths = {
+							order = 26,
+							type = "toggle",
+							name = SETTINGS_COORDS_BY_TENTHS or "coordsByTenths",
+							desc = (SETTINGS_COORDS_BY_TENTHS_TOOLTIP or L['Minimap']).."\n\nBlizzard CVar: coordsByTenths",
+							width = "full",
+							get = function() return GetCVarBool("coordsByTenths") end,
+							set = function(_,value)
+								SetCVar("coordsByTenths", value)
+							end
+						},
+						Spacer10 = {
+							type = "description",
+							order = 27,
+							name = ""
+						},
+						xOffsetMinimapPlayerCoords = {
+							order = 28,
+							type = "range",
+							softMin = -500,
+							softMax = 500,
+							step = 1,
+							bigStep = 10,
+							name = L['xOffset'],
+							desc = L['xOffsetMinimapPlayerCoords'],
+							get = function() return ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords end,
+							set = function(_,value)
+								ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords = value
+								MinimapCluster.MinimapContainer.PlayerCoords:ClearAllPoints()
+								if (ClassicUI.db.profile.extraFrames.Minimap.enabled) then
+									MinimapCluster.MinimapContainer.PlayerCoords:SetPoint("TOP", TimeManagerClockButton, "BOTTOM", 2.5 + value, -1 + ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords)
+								else
+									MinimapCluster.MinimapContainer.PlayerCoords:SetPoint("BOTTOM", Minimap, "BOTTOM", 0 + value, -18 + ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords)
+								end
+							end
+						},
+						yOffsetMinimapPlayerCoords = {
+							order = 29,
+							type = "range",
+							softMin = -500,
+							softMax = 500,
+							step = 1,
+							bigStep = 10,
+							name = L['yOffset'],
+							desc = L['yOffsetMinimapPlayerCoords'],
+							get = function() return ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords end,
+							set = function(_,value)
+								ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords = value
+								MinimapCluster.MinimapContainer.PlayerCoords:ClearAllPoints()
+								if (ClassicUI.db.profile.extraFrames.Minimap.enabled) then
+									MinimapCluster.MinimapContainer.PlayerCoords:SetPoint("TOP", TimeManagerClockButton, "BOTTOM", 2.5 + ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords, -1 + value)
+								else
+									MinimapCluster.MinimapContainer.PlayerCoords:SetPoint("BOTTOM", Minimap, "BOTTOM", 0 + ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords, -18 + value)
 								end
 							end
 						}
@@ -10551,8 +10883,19 @@ ClassicUI.optionsTable = {
 							name = L['FreeSlots Counter'],
 							desc = "",
 							args = {
-								freeSlotCounterMod = {
+								displayFreeBagSlots = {
 									order = 1,
+									type = "toggle",
+									name = DISPLAY_FREE_BAG_SLOTS or (L['Enable'].." "..L['FreeSlots Counter']),
+									desc = (OPTION_TOOLTIP_DISPLAY_FREE_BAG_SLOTS or L['FreeSlots Counter']).."\n\nBlizzard CVar: displayFreeBagSlots",
+									width = "full",
+									get = function() return GetCVarBool("displayFreeBagSlots") end,
+									set = function(_,value)
+										SetCVar("displayFreeBagSlots", value)
+									end
+								},
+								freeSlotCounterMod = {
+									order = 2,
 									type = "select",
 									name = L['FreeSlots Counter Mod'],
 									desc = L['Select what text is shown in the FreeSlots Counter in the bag'],
@@ -10571,12 +10914,12 @@ ClassicUI.optionsTable = {
 								},
 								Spacer1 = {
 									type = "description",
-									order = 2,
+									order = 3,
 									width = 3.25,
 									name = ""
 								},
 								xOffsetFreeSlotsCounter = {
-									order = 3,
+									order = 4,
 									type = "range",
 									softMin = -500,
 									softMax = 500,
@@ -10587,11 +10930,11 @@ ClassicUI.optionsTable = {
 									get = function() return ClassicUI.db.profile.extraFrames.Bags.xOffsetFreeSlotsCounter end,
 									set = function(_,value)
 										ClassicUI.db.profile.extraFrames.Bags.xOffsetFreeSlotsCounter = value
-										MainMenuBarBackpackButton.Count:SetPoint("CENTER", MainMenuBarBackpackButton, "CENTER", 0 + value, -10 + ClassicUI.db.profile.extraFrames.Bags.yOffsetFreeSlotsCounter)
+										MainMenuBarBackpackButton.FreeSlots:SetPoint("CENTER", MainMenuBarBackpackButton, "CENTER", 0 + value, -10 + ClassicUI.db.profile.extraFrames.Bags.yOffsetFreeSlotsCounter)
 									end
 								},
 								yOffsetFreeSlotsCounter = {
-									order = 4,
+									order = 5,
 									type = "range",
 									softMin = -500,
 									softMax = 500,
@@ -10602,11 +10945,11 @@ ClassicUI.optionsTable = {
 									get = function() return ClassicUI.db.profile.extraFrames.Bags.yOffsetFreeSlotsCounter end,
 									set = function(_,value)
 										ClassicUI.db.profile.extraFrames.Bags.yOffsetFreeSlotsCounter = value
-										MainMenuBarBackpackButton.Count:SetPoint("CENTER", MainMenuBarBackpackButton, "CENTER", 0 + ClassicUI.db.profile.extraFrames.Bags.xOffsetFreeSlotsCounter, -10 + value)
+										MainMenuBarBackpackButton.FreeSlots:SetPoint("CENTER", MainMenuBarBackpackButton, "CENTER", 0 + ClassicUI.db.profile.extraFrames.Bags.xOffsetFreeSlotsCounter, -10 + value)
 									end
 								},
 								freeSlotsCounterFontSize = {
-									order = 5,
+									order = 6,
 									type = "range",
 									min = 0.05,
 									softMin = 0.25,
@@ -10618,8 +10961,8 @@ ClassicUI.optionsTable = {
 									get = function() return ClassicUI.db.profile.extraFrames.Bags.freeSlotsCounterFontSize end,
 									set = function(_,value)
 										ClassicUI.db.profile.extraFrames.Bags.freeSlotsCounterFontSize = value
-										local font, _, flags = MainMenuBarBackpackButton.Count:GetFont()
-										MainMenuBarBackpackButton.Count:SetFont(font, value, flags)
+										local font, _, flags = MainMenuBarBackpackButton.FreeSlots:GetFont()
+										MainMenuBarBackpackButton.FreeSlots:SetFont(font, value, flags)
 									end
 								}
 							}
@@ -11064,7 +11407,7 @@ ClassicUI.optionsTable = {
 						}
 					}
 				},
-				redRangeOptions = {
+				redRangeAndGOCOptions = {
 					order = 11,
 					name = L['RedRange & GreyOnCooldown'],
 					type = "group",
@@ -11251,8 +11594,8 @@ ClassicUI.optionsTable = {
 							name = L['Enable'],
 							desc = L['Enable LossOfControlUI Remover'],
 							confirm = function(_, newValue)
-								if (ClassicUI:IsEnabled() or ClassicUI.db.profile.extraConfigs.forceExtraOptions) then
-									if ((not newValue) and (ClassicUI.db.profile.extraConfigs.LossOfControlUIConfig.enabled)) then
+								if ((not newValue) and (ClassicUI.db.profile.extraConfigs.LossOfControlUIConfig.enabled)) then
+									if (DISABLELOSSOFCONTROLUI_HOOKED == ClassicUI) then
 										return L['RELOADUI_MSG']
 									else
 										return false
@@ -11268,7 +11611,7 @@ ClassicUI.optionsTable = {
 								if ((not value) and (ClassicUI.db.profile.extraConfigs.LossOfControlUIConfig.enabled)) then
 									ClassicUI.db.profile.extraConfigs.LossOfControlUIConfig.enabled = value
 									ClassicUI.cached_db_profile.extraConfigs_LossOfControlUIConfig_enabled = value
-									if (ClassicUI:IsEnabled() or ClassicUI.db.profile.extraConfigs.forceExtraOptions) then
+									if (DISABLELOSSOFCONTROLUI_HOOKED == ClassicUI) then
 										ReloadUI()
 									end
 								else

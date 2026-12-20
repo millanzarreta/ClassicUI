@@ -1,7 +1,7 @@
 -- ------------------------------------------------------------ --
 -- Addon: ClassicUI                                             --
 --                                                              --
--- Version: 3.0.2                                               --
+-- Version: 3.0.3                                               --
 -- Author: Millán - Sanguino                                    --
 --                                                              --
 -- License: GNU GENERAL PUBLIC LICENSE, Version 3, 29 June 2007 --
@@ -60,15 +60,11 @@ local C_ActionBar_IsUsableAction = C_ActionBar.IsUsableAction
 local C_ActionBar_IsEquippedAction = C_ActionBar.IsEquippedAction
 local ActionBarController_GetCurrentActionBarState = ActionBarController_GetCurrentActionBarState
 local BNConnected = BNConnected
-local C_DateAndTime_GetCurrentCalendarTime = C_DateAndTime.GetCurrentCalendarTime
 local C_Reputation_IsFactionParagon = C_Reputation.IsFactionParagon
 local C_GossipInfo_GetFriendshipReputation = C_GossipInfo.GetFriendshipReputation
 local C_Club_IsEnabled = C_Club.IsEnabled
 local C_Club_IsRestricted = C_Club.IsRestricted
 local C_Container_GetContainerNumFreeSlots = C_Container.GetContainerNumFreeSlots
-local C_Container_CalculateTotalNumberOfFreeBagSlots = C_Container.CalculateTotalNumberOfFreeBagSlots
-local C_SocialRestrictions_CanReceiveChat = C_SocialRestrictions.CanReceiveChat
-local CommunitiesUtil_DoesAnyCommunityHaveUnreadMessages = CommunitiesUtil.DoesAnyCommunityHaveUnreadMessages
 local ContainerFrame_IsReagentBag = ContainerFrame_IsReagentBag
 local GetRestrictedAccountData = GetRestrictedAccountData
 local C_Reputation_GetWatchedFactionData = C_Reputation.GetWatchedFactionData
@@ -79,7 +75,6 @@ local GameRulesUtil_CanShowExperienceBar = GameRulesUtil.CanShowExperienceBar
 local C_CatalogShop_IsShop2Enabled = C_CatalogShop.IsShop2Enabled
 local StoreFrame_IsShown = StoreFrame_IsShown
 local Kiosk_IsEnabled = Kiosk.IsEnabled
-local CurrentVersionHasNewUnseenSettings = CurrentVersionHasNewUnseenSettings
 local IsXPUserDisabled = IsXPUserDisabled
 local UnitXP = UnitXP
 local UnitXPMax = UnitXPMax
@@ -87,9 +82,6 @@ local UnitFactionGroup = UnitFactionGroup
 local UnitLevel = UnitLevel
 local GetXPExhaustion = GetXPExhaustion
 local GetRestState = GetRestState
-local GetFlyoutInfo = GetFlyoutInfo
-local GetFlyoutSlotInfo = GetFlyoutSlotInfo
-local GetCallPetSpellInfo = GetCallPetSpellInfo
 local GetFileStreamingStatus = GetFileStreamingStatus
 local GetBackgroundLoadingStatus = GetBackgroundLoadingStatus
 local GetPossessInfo = GetPossessInfo
@@ -103,7 +95,7 @@ local GetNetStats = GetNetStats
 local InGuildParty = InGuildParty
 
 -- Global constants
-ClassicUI.VERSION = "3.0.2"
+ClassicUI.VERSION = "3.0.3"
 ClassicUI.STANDARD_EPSILON = STANDARD_EPSILON
 ClassicUI.SCALE_EPSILON = SCALE_EPSILON
 ClassicUI.ACTIONBUTTON_NEWLAYOUT_SCALE = 0.826
@@ -117,6 +109,7 @@ ClassicUI.PERFORMANCEBAR_MEDIUM_LATENCY = 600
 ClassicUI.PERFORMANCEBAR_LOW_LATENCY = 300
 ClassicUI.MESSAGE_SCROLLBUTTON_INITIAL_DELAY = 0
 ClassicUI.MESSAGE_SCROLLBUTTON_SCROLL_DELAY = 0.05
+ClassicUI.BLIZZARD_DEFAULT_COOLDOWN_FRAME_ALPHA = 0.64	-- changed from 0.8 to 0.64 in 12.1.0
 ClassicUI.playerClass = (UnitClass~=nil) and select(2, UnitClass("player"))
 ClassicUI.MICROBUTTONANDBAGSBAR_CUI_OFFSET_Y = -1500
 ClassicUI.MICROBUTTONS_MIN_ORDER = 1
@@ -461,6 +454,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 1,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -482,6 +477,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 1,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -648,7 +645,8 @@ ClassicUI.defaults = {
 					xOffsetMicroButton = 0,
 					yOffsetMicroButton = 0,
 					alphaMicroButton = 1,
-					iconMicroButton = 12	-- 12 = Store Icon (default)
+					iconMicroButton = 12,	-- 12 = Store Icon (default)
+					classicNotificationMicroButton = false
 				},
 				['MainMenuMicroButton'] = {
 					order = 12,
@@ -675,6 +673,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 1,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -703,6 +703,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 0.5,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -728,6 +730,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 0.5,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -759,6 +763,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 1,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -784,6 +790,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 1,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -809,6 +817,8 @@ ClassicUI.defaults = {
 				BLStyle = 0,	-- 0 = Classic, 1 = Modern
 				BLStyle0NormalTextureAlpha = 1,
 				BLStyle1NormalTextureAlpha = 1,
+				BLStyle0CooldownFrameAlpha = 0.8,
+				BLStyle1CooldownFrameAlpha = 0.64,
 				BLStyle0AllowNewBackgroundArt = false,
 				BLStyle0UseOldHotKeyTextStyle = false,
 				BLStyle0UseNewPushedTexture = false,
@@ -924,7 +934,9 @@ ClassicUI.defaults = {
 				anchorQueueButtonToMinimap = true,
 				xOffsetQueueButton = 0,
 				yOffsetQueueButton = 0,
-				bigQueueButton = false
+				bigQueueButton = false,
+				xOffsetMinimapPlayerCoords = 0,
+				yOffsetMinimapPlayerCoords = 0
 			},
 			['Chat'] = {
 				restoreScrollButtons = true,
@@ -1122,7 +1134,6 @@ function ClassicUI:RefreshConfig()
 		if (self.db.profile.enabled) then
 			self:Enable()
 			self:MainFunction()
-			self:ExtraFramesFunc()
 			self:ExtraOptionsFunc()
 			ReloadUI()
 		else
@@ -1446,6 +1457,7 @@ end
 
 -- Function to update the status bar addon options cached variables
 function ClassicUI:UpdateStatusBarOptionsCache()
+	ClassicUI.cached_UpdateCacheVisibleBarsFunc_Timestamp = 0
 	ClassicUI.cached_DoubleStatusBar_hide = nil
 	ClassicUI.cached_SingleStatusBar_hide = nil
 	for k, v in pairs(ClassicUI.db.profile.barsConfig.DoubleUpperStatusBar.hide) do
@@ -1468,7 +1480,7 @@ end
 
 -- Function to update some DB cached values
 function ClassicUI:UpdateDBValuesCache()
-	if self.databaseCleaned then return end	-- [DB Integrity Check]	Cache
+	if self.databaseCleaned then return end	-- [DB Integrity Check]
 	self.cached_db_profile.barsConfig_SingleStatusBar_expBarAlwaysShowRestedBar = self.db.profile.barsConfig.SingleStatusBar.expBarAlwaysShowRestedBar
 	self.cached_db_profile.barsConfig_MainMenuBar_scale = self.db.profile.barsConfig.MainMenuBar.scale
 	self.cached_db_profile.barsConfig_BottomMultiActionBars_scale = self.db.profile.barsConfig.BottomMultiActionBars.scale
@@ -1525,6 +1537,7 @@ function ClassicUI:UpdateDBValuesCache()
 	self.cached_db_profile.barsConfig_MicroButtons_HousingMicroButton_classicNotificationMicroButton = self.db.profile.barsConfig.MicroButtons.HousingMicroButton.classicNotificationMicroButton
 	self.cached_db_profile.barsConfig_MicroButtons_GuildMicroButton_classicNotificationMicroButton = self.db.profile.barsConfig.MicroButtons.GuildMicroButton.classicNotificationMicroButton
 	self.cached_db_profile.barsConfig_MicroButtons_EJMicroButton_classicNotificationMicroButton = self.db.profile.barsConfig.MicroButtons.EJMicroButton.classicNotificationMicroButton
+	self.cached_db_profile.barsConfig_MicroButtons_StoreMicroButton_classicNotificationMicroButton = self.db.profile.barsConfig.MicroButtons.StoreMicroButton.classicNotificationMicroButton
 	self.cached_db_profile.barsConfig_MicroButtons_MainMenuMicroButton_classicNotificationMicroButton = self.db.profile.barsConfig.MicroButtons.MainMenuMicroButton.classicNotificationMicroButton
 	self.cached_db_profile.barsConfig_MicroButtons_PlayerSpellsMicroButton_iconMicroButton = self.db.profile.barsConfig.MicroButtons.PlayerSpellsMicroButton.iconMicroButton
 	self.cached_db_profile.barsConfig_MicroButtons_PlayerSpellsMicroButton_iconMicroButton_normalTextureSB = self.MICROBUTTONS_ARRAYINFO[23].normalTextureSB
@@ -1601,8 +1614,8 @@ function ClassicUI:StatusTrackingBarManager_UpdateBarsShown()
 		tblsort(visBars, function(left, right) return left:GetPriority() > right:GetPriority() end)
 		local visBarsSize = #visBars
 		if (visBarsSize > 1) then
-			self.StatusTrackingBarManager_LayoutBar(StatusTrackingBarManager, visBars[2], false)
-			self.StatusTrackingBarManager_LayoutBar(StatusTrackingBarManager, visBars[1], true)
+			self.StatusTrackingBarManager_LayoutBar(StatusTrackingBarManager, visBars[1], false)
+			self.StatusTrackingBarManager_LayoutBar(StatusTrackingBarManager, visBars[2], true)
 		elseif (visBarsSize == 1) then
 			self.StatusTrackingBarManager_LayoutBar(StatusTrackingBarManager, visBars[1], false)
 		end
@@ -1670,7 +1683,7 @@ function ClassicUI:BagsFreeSlotsCounterMod()
 						end
 					end
 				end
-				self.Count:SetText(ClassicUI.BACKPACK_FREESLOTS_FORMAT:format(totalFree))
+				self.FreeSlots:SetText(ClassicUI.BACKPACK_FREESLOTS_FORMAT:format(totalFree))
 			elseif (ClassicUI.cached_db_profile.extraFrames_Bags_freeSlotCounterMod == 2) then	-- cached db value
 				local totalFree, freeSlots, bagFamily = 0
 				local reagentFree = 0
@@ -1684,7 +1697,7 @@ function ClassicUI:BagsFreeSlotsCounterMod()
 						end
 					end
 				end
-				self.Count:SetText(ClassicUI.BACKPACK_FREESLOTS_FORMAT:format(totalFree, reagentFree))
+				self.FreeSlots:SetText(ClassicUI.BACKPACK_FREESLOTS_FORMAT:format(totalFree, reagentFree))
 			end
 		end
 		hooksecurefunc(MainMenuBarBackpackButton, "UpdateFreeSlots", ClassicUI.MainMenuBarBackpackButton_UpdateFreeSlots)
@@ -1693,9 +1706,7 @@ function ClassicUI:BagsFreeSlotsCounterMod()
 	if (ClassicUI.db.profile.extraFrames.Bags.freeSlotCounterMod ~= 0) then
 		ClassicUI.MainMenuBarBackpackButton_UpdateFreeSlots(MainMenuBarBackpackButton)
 	else
-		local freeBagSlots = C_Container_CalculateTotalNumberOfFreeBagSlots()
 		MainMenuBarBackpackButton:UpdateFreeSlots()
-		MainMenuBarBackpackButton.Count:SetText(ClassicUI.BACKPACK_FREESLOTS_FORMAT:format(freeBagSlots))
 	end
 end
 
@@ -1726,12 +1737,6 @@ function ClassicUI:UpdateScrollButtonsVisibilityAndPosition(cftvmb)
 		if (chH == nil or chH >= 200) then
 			-- Show the 3 scroll buttons
 			if (CUI_ChatFrame1ButtonFrameBottomButton and not(CUI_ChatFrame1ButtonFrameBottomButton:IsShown()) and CUI_ChatFrame1ButtonFrameBottomButton.allowShow) then
-				if not(CUI_ChatFrame1ButtonFrameBottomButton.hooked_ChatFrame_OnUpdate) then
-					for i = 1, 10 do
-						_G["ChatFrame"..i]:HookScript("OnUpdate", CUI_ChatFrame1ButtonFrameBottomButton.func_ChatFrame_OnUpdate)
-					end
-					CUI_ChatFrame1ButtonFrameBottomButton.hooked_ChatFrame_OnUpdate = true
-				end
 				CUI_ChatFrame1ButtonFrameBottomButton:Show()
 			end
 			if (CUI_ChatFrame1ButtonFrameDownButton and not(CUI_ChatFrame1ButtonFrameDownButton:IsShown()) and CUI_ChatFrame1ButtonFrameDownButton.allowShow) then
@@ -1769,12 +1774,6 @@ function ClassicUI:UpdateScrollButtonsVisibilityAndPosition(cftvmb)
 		if (chH == nil or chH >= 142) then
 			-- Show the 3 scroll buttons
 			if (CUI_ChatFrame1ButtonFrameBottomButton and not(CUI_ChatFrame1ButtonFrameBottomButton:IsShown()) and CUI_ChatFrame1ButtonFrameBottomButton.allowShow) then
-				if not(CUI_ChatFrame1ButtonFrameBottomButton.hooked_ChatFrame_OnUpdate) then
-					for i = 1, 10 do
-						_G["ChatFrame"..i]:HookScript("OnUpdate", CUI_ChatFrame1ButtonFrameBottomButton.func_ChatFrame_OnUpdate)
-					end
-					CUI_ChatFrame1ButtonFrameBottomButton.hooked_ChatFrame_OnUpdate = true
-				end
 				CUI_ChatFrame1ButtonFrameBottomButton:Show()
 			end
 			if (CUI_ChatFrame1ButtonFrameDownButton and not(CUI_ChatFrame1ButtonFrameDownButton:IsShown()) and CUI_ChatFrame1ButtonFrameDownButton.allowShow) then
@@ -1851,34 +1850,39 @@ function ClassicUI:RestoreChatScrollButtons()
 			CUI_ChatFrame1ButtonFrameBottomButtonFlash:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-BlinkHilight")
 			CUI_ChatFrame1ButtonFrameBottomButtonFlash:SetAllPoints(CUI_ChatFrame1ButtonFrameBottomButton)
 			CUI_ChatFrame1ButtonFrameBottomButtonFlash:Hide()
+			CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash = CUI_ChatFrame1ButtonFrameBottomButtonFlash:CreateAnimationGroup()
+			CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash:SetLooping("REPEAT")
+			local tmpanim = CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash:CreateAnimation("Alpha")
+			tmpanim:SetDuration(0.1)
+			tmpanim:SetFromAlpha(0)
+			tmpanim:SetToAlpha(1)
+			tmpanim:SetEndDelay(ChatFrameConstants.ScrollToBottomFlashInterval)
+			tmpanim:SetOrder(1)
+			tmpanim = CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash:CreateAnimation("Alpha")
+			tmpanim:SetDuration(0.1)
+			tmpanim:SetFromAlpha(1)
+			tmpanim:SetToAlpha(0)
+			tmpanim:SetEndDelay(ChatFrameConstants.ScrollToBottomFlashInterval)
+			tmpanim:SetOrder(2)
 			CUI_ChatFrame1ButtonFrameBottomButton.clickDelay = ClassicUI.MESSAGE_SCROLLBUTTON_INITIAL_DELAY
 			CUI_ChatFrame1ButtonFrameBottomButton:RegisterForClicks("LeftButtonDown", "LeftButtonUp", "RightButtonUp", "RightButtonDown")
 			CUI_ChatFrame1ButtonFrameBottomButton:SetScript("OnClick", function(self, button)
 				PlaySound(SOUNDKIT.IG_CHAT_BOTTOM)
 				self:GetParent():GetParent():ScrollToBottom()
 			end)
-			CUI_ChatFrame1ButtonFrameBottomButton.func_ChatFrame_OnUpdate = function(self, elapsed)
-				local flash = CUI_ChatFrame1ButtonFrameBottomButtonFlash
-				local cflash = self.ScrollToBottomButton.Flash
-				if flash and cflash then
-					if (self:AtBottom()) then
-						if (flash:IsShown()) then
-							flash:Hide()
-						end
-						return
-					end
-					if cflash:IsShown() then
-						flash:SetAlpha(cflash:GetAlpha())
-						if (not flash:IsShown()) then
-							flash:Show()
-						end
+			CUI_ChatFrame1ButtonFrameBottomButton:SetScript("OnUpdate", function(self, elapsed)
+				local shouldFlash = not(self:GetParent():GetParent():AtBottom())
+				if (shouldFlash ~= CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash:IsPlaying()) then
+					if (shouldFlash) then
+						ChatFrameUtil.StartFlash(CUI_ChatFrame1ButtonFrameBottomButtonFlash, CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash)
 					else
-						if (flash:IsShown()) then
-							flash:Hide()
-						end
+						ChatFrameUtil.StopFlash(CUI_ChatFrame1ButtonFrameBottomButtonFlash, CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash, false)
 					end
 				end
-			end
+			end)
+			CUI_ChatFrame1ButtonFrameBottomButton:SetScript("OnHide", function(self)
+				ChatFrameUtil.StopFlash(CUI_ChatFrame1ButtonFrameBottomButtonFlash, CUI_ChatFrame1ButtonFrameBottomButtonFlash.animFlash, false)
+			end)
 			CUI_ChatFrame1ButtonFrameBottomButton:Hide()
 		end
 		CUI_ChatFrame1ButtonFrameBottomButton.allowShow = true
@@ -1969,6 +1973,16 @@ function ClassicUI:EFF_PLAYER_ENTERING_WORLD()
 		ClassicUI:EnableOldMinimap()
 	end
 
+	-- [MinimapPlayerCoords]
+	if (ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords ~= 0) or (ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords ~= 0) then
+		MinimapCluster.MinimapContainer.PlayerCoords:ClearAllPoints()
+		if (ClassicUI.db.profile.extraFrames.Minimap.enabled) then
+			MinimapCluster.MinimapContainer.PlayerCoords:SetPoint("TOP", TimeManagerClockButton, "BOTTOM", 2.5 + ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords, -1 + ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords)
+		else
+			MinimapCluster.MinimapContainer.PlayerCoords:SetPoint("BOTTOM", Minimap, "BOTTOM", 0 + ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords, -18 + ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords)
+		end
+	end
+
 	-- [QueueStatusButton]
 	if (ClassicUI.db.profile.extraFrames.Minimap.anchorQueueButtonToMinimap) then
 		QueueStatusButton:SetParent(MinimapBackdrop)
@@ -1988,15 +2002,28 @@ function ClassicUI:EFF_PLAYER_ENTERING_WORLD()
 			QueueStatusButton:SetFrameStrata("MEDIUM")
 			QueueStatusButton:SetFrameLevel(53)
 		else
-			local point, relativeTo, relativePoint, xOfs, yOfs = QueueStatusButton:GetPoint()
-			QueueStatusButton:ClearAllPoints()
-			QueueStatusButton:SetPoint(point, relativeTo, relativePoint, xOfs + ClassicUI.db.profile.extraFrames.Minimap.xOffsetQueueButton, yOfs + ClassicUI.db.profile.extraFrames.Minimap.yOffsetQueueButton)
+			if QueueStatusButton:IsInDefaultPosition() then
+				local point, relativeTo, relativePoint, x, y = QueueStatusButton:GetPoint()
+				if point then
+					QueueStatusButton:ClearAllPoints()
+					QueueStatusButton:SetPoint(point, relativeTo, relativePoint, x + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, y + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)
+				end
+			elseif QueueStatusButton:IsInitialized() then
+				local scale = QueueStatusButton:GetScale()
+				local anchor = QueueStatusButton.systemInfo.anchorInfo
+				local secondAnchor = QueueStatusButton.systemInfo.anchorInfo2
+				QueueStatusButton:ClearAllPoints()
+				QueueStatusButton:SetPoint(anchor.point, anchor.relativeTo, anchor.relativePoint, anchor.offsetX / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, anchor.offsetY / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)
+				if secondAnchor then
+					QueueStatusButton:SetPoint(secondAnchor.point, secondAnchor.relativeTo, secondAnchor.relativePoint, secondAnchor.offsetX / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, secondAnchor.offsetY / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)
+				end
+			end
 		end
 	end
 	if not(ClassicUI.db.profile.extraFrames.Minimap.bigQueueButton) then
 		ClassicUI:QueueButtonSetSmallSize()
 	end
-	hooksecurefunc(QueueStatusButton, "UpdatePosition", function(self, microMenuPosition, isMenuHorizontal)
+	hooksecurefunc(QueueStatusButton, "UpdateDefaultAnchor", function(self)
 		if (ClassicUI.cached_db_profile.extraFrames_Minimap_anchorQueueButtonToMinimap) then	-- cached db value
 			self:ClearAllPoints()
 			if (ClassicUI.cached_db_profile.extraFrames_Minimap_enabled) then	-- cached db value
@@ -2009,9 +2036,21 @@ function ClassicUI:EFF_PLAYER_ENTERING_WORLD()
 				self:ClearAllPoints()
 				self:SetPoint("BOTTOMLEFT", MicroButtonAndBagsBar, "BOTTOMLEFT", -45 + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, 4 - ClassicUI.MICROBUTTONANDBAGSBAR_CUI_OFFSET_Y + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)	-- cached db value
 			else
-				local point, relativeTo, relativePoint, xOfs, yOfs = self:GetPoint()
-				self:ClearAllPoints()
-				self:SetPoint(point, relativeTo, relativePoint, xOfs + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, yOfs + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)	-- cached db value
+				if self:IsInDefaultPosition() then
+					local point, relativeTo, relativePoint, x, y = self:GetPoint()
+					if not point then return end
+					self:ClearAllPoints()
+					self:SetPoint(point, relativeTo, relativePoint, x + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, y + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)
+				elseif self:IsInitialized() then
+					local scale = self:GetScale()
+					local anchor = self.systemInfo.anchorInfo
+					local secondAnchor = self.systemInfo.anchorInfo2
+					self:ClearAllPoints()
+					self:SetPoint(anchor.point, anchor.relativeTo, anchor.relativePoint, anchor.offsetX / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, anchor.offsetY / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)
+					if secondAnchor then
+						self:SetPoint(secondAnchor.point, secondAnchor.relativeTo, secondAnchor.relativePoint, secondAnchor.offsetX / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_xOffsetQueueButton, secondAnchor.offsetY / scale + ClassicUI.cached_db_profile.extraFrames_Minimap_yOffsetQueueButton)
+					end
+				end
 			end
 		end
 	end)
@@ -2021,12 +2060,12 @@ function ClassicUI:EFF_PLAYER_ENTERING_WORLD()
 		ClassicUI:BagsFreeSlotsCounterMod()
 	end
 	if (ClassicUI.db.profile.extraFrames.Bags.xOffsetFreeSlotsCounter ~= 0) or (ClassicUI.db.profile.extraFrames.Bags.yOffsetFreeSlotsCounter ~= 0) then
-		MainMenuBarBackpackButton.Count:ClearAllPoints()
-		MainMenuBarBackpackButton.Count:SetPoint("CENTER", MainMenuBarBackpackButton, "CENTER", 0 + ClassicUI.db.profile.extraFrames.Bags.xOffsetFreeSlotsCounter, -10 + ClassicUI.db.profile.extraFrames.Bags.yOffsetFreeSlotsCounter)
+		MainMenuBarBackpackButton.FreeSlots:ClearAllPoints()
+		MainMenuBarBackpackButton.FreeSlots:SetPoint("CENTER", MainMenuBarBackpackButton, "CENTER", 0 + ClassicUI.db.profile.extraFrames.Bags.xOffsetFreeSlotsCounter, -10 + ClassicUI.db.profile.extraFrames.Bags.yOffsetFreeSlotsCounter)
 	end
 	if (mathabs(ClassicUI.db.profile.extraFrames.Bags.freeSlotsCounterFontSize-ClassicUI.db.defaults.profile.extraFrames.Bags.freeSlotsCounterFontSize) > STANDARD_EPSILON) then
-		local font, _, flags = MainMenuBarBackpackButton.Count:GetFont()
-		MainMenuBarBackpackButton.Count:SetFont(font, ClassicUI.db.profile.extraFrames.Bags.freeSlotsCounterFontSize, flags)
+		local font, _, flags = MainMenuBarBackpackButton.FreeSlots:GetFont()
+		MainMenuBarBackpackButton.FreeSlots:SetFont(font, ClassicUI.db.profile.extraFrames.Bags.freeSlotsCounterFontSize, flags)
 	end
 
 	-- [BuffAndDebuffFrames]
@@ -2210,7 +2249,7 @@ function ClassicUI:UpdateBottomActionBarPositions()
 	end
 	local barsToUpdate = { MainActionBar, MultiBarBottomLeft, MultiBarBottomRight, StanceBar, PetActionBar, PossessActionBar, MainMenuBarVehicleLeaveButton }
 	local offsetX = 0
-	local offsetY = MAIN_ACTION_BAR_DEFAULT_OFFSET_Y
+	local offsetY = MAIN_ACTION_BAR_OFFSET_Y
 	if OverrideActionBar and OverrideActionBar:IsShown() then
 		local xpBarHeight = OverrideActionBar.xpBar:IsShown() and OverrideActionBar.xpBar:GetHeight() or 0
 		offsetY = OverrideActionBar:GetHeight() + xpBarHeight + 10
@@ -2512,7 +2551,9 @@ function ClassicUI:ReloadMainFramesSettings()
 		end
 		self.SetPointsMicroButtons()
 		for k, _ in pairs(self.MicroButtonsGroup) do
-			k:SetScale(self.mbIsStacked and 1 or self.db.profile.barsConfig.MicroButtons.scale)
+			if k.layoutIndex then
+				k:SetScale(self.mbIsStacked and 1 or self.db.profile.barsConfig.MicroButtons.scale)
+			end
 		end
 
 		for i = 0, 3 do
@@ -2616,6 +2657,15 @@ function ClassicUI:RepositionAddonCompartmentFrame()
 	local xCUIACFExtraOffset, yCUIACFExtraOffset = ClassicUI:GetCUIOffsetsAddonCompartmentFrame()
 	AddonCompartmentFrame:ClearAllPoints()
 	AddonCompartmentFrame:SetPoint("TOPRIGHT", GameTimeFrame, "TOPLEFT", 5 + xCUIACFExtraOffset + ClassicUI.db.profile.extraFrames.Minimap.xOffsetAddonCompartment, 0 + yCUIACFExtraOffset + ClassicUI.db.profile.extraFrames.Minimap.yOffsetAddonCompartment)
+end
+
+-- Function to update the minimap calendar icon according to the selected type (Calendar or Day/Night)
+function ClassicUI:UpdateMinimapCalendarIcon()
+	local dayNightTexture = GameTimeFrame.CUI_DayNightTexture
+	if not dayNightTexture then return end
+	local showDayNight = self.db.profile.extraFrames.Minimap.calendarIconType == 1
+	dayNightTexture:SetShown(showDayNight)
+	GameTimeFrame:GetNormalTexture():SetAlpha(showDayNight and 0 or 1)
 end
 
 -- Function that performs all the necessary modifications in the interface to bring back the old Minimap
@@ -2826,6 +2876,10 @@ function ClassicUI:EnableOldMinimap()
 	TimeManagerClockButtonBackground:SetTexCoord(0.015625, 0.8125, 0.015625, 0.390625)
 	TimeManagerClockButtonBackground:Show()
 
+	MinimapCluster.MinimapContainer.PlayerCoords:SetParent(MinimapCluster)
+	MinimapCluster.MinimapContainer.PlayerCoords:ClearAllPoints()
+	MinimapCluster.MinimapContainer.PlayerCoords:SetPoint("TOP", TimeManagerClockButton, "BOTTOM", 2.5 + ClassicUI.db.profile.extraFrames.Minimap.xOffsetMinimapPlayerCoords, -1 + ClassicUI.db.profile.extraFrames.Minimap.yOffsetMinimapPlayerCoords)
+
 	GameTimeFrame:SetParent(MinimapCluster)
 	GameTimeFrame:ClearAllPoints()
 	if (ClassicUI.db.profile.extraFrames.Minimap.minimapArrangementType == 1) then
@@ -2839,28 +2893,11 @@ function ClassicUI:EnableOldMinimap()
 	GameTimeFrame:SetFrameStrata("LOW")
 	GameTimeFrame:SetFrameLevel(8)
 
-	hooksecurefunc("GameTimeFrame_SetDate", function()
-		GameTimeFrame:GetNormalTexture():SetAtlas(nil)
-		GameTimeFrame:SetNormalTexture("Interface\\Calendar\\UI-Calendar-Button")
-		GameTimeFrame:GetNormalTexture():SetTexCoord(0, 0, 0, 0.78125, 0.390625, 0, 0.390625, 0.78125)
-		GameTimeFrame:GetPushedTexture():SetAtlas(nil)
-		GameTimeFrame:SetPushedTexture("Interface\\Calendar\\UI-Calendar-Button")
-		GameTimeFrame:GetPushedTexture():SetTexCoord(0.5, 0, 0.5, 0.78125, 0.890625, 0, 0.890625, 0.78125)
-		GameTimeFrame:GetHighlightTexture():SetAtlas(nil)
-		GameTimeFrame:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
-		GameTimeFrame:GetHighlightTexture():SetTexCoord(0, 0, 0, 1, 1, 0, 1, 1)
-		GameTimeFrame:GetNormalTexture():SetDrawLayer("BACKGROUND")
-		GameTimeFrame:GetPushedTexture():SetDrawLayer("BACKGROUND")
-		GameTimeFrame:GetFontString():SetDrawLayer("BACKGROUND")
-		GameTimeFrame:SetText(C_DateAndTime_GetCurrentCalendarTime().monthDay)
-	end)
-	GameTimeFrame:GetNormalTexture():SetAtlas(nil)
+	GameTimeFrame.StateTexture:Hide()
 	GameTimeFrame:SetNormalTexture("Interface\\Calendar\\UI-Calendar-Button")
 	GameTimeFrame:GetNormalTexture():SetTexCoord(0, 0, 0, 0.78125, 0.390625, 0, 0.390625, 0.78125)
-	GameTimeFrame:GetPushedTexture():SetAtlas(nil)
 	GameTimeFrame:SetPushedTexture("Interface\\Calendar\\UI-Calendar-Button")
 	GameTimeFrame:GetPushedTexture():SetTexCoord(0.5, 0, 0.5, 0.78125, 0.890625, 0, 0.890625, 0.78125)
-	GameTimeFrame:GetHighlightTexture():SetAtlas(nil)
 	GameTimeFrame:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
 	GameTimeFrame:GetHighlightTexture():SetTexCoord(0, 0, 0, 1, 1, 0, 1, 1)
 	GameTimeFrame:SetNormalFontObject("GameFontBlack")
@@ -2870,11 +2907,41 @@ function ClassicUI:EnableOldMinimap()
 	GameTimeFrame:GetNormalTexture():SetDrawLayer("BACKGROUND")
 	GameTimeFrame:GetPushedTexture():SetDrawLayer("BACKGROUND")
 	GameTimeFrame:GetFontString():SetDrawLayer("BACKGROUND")
-	GameTimeFrame:SetText(C_DateAndTime_GetCurrentCalendarTime().monthDay)
-	if (ClassicUI.db.profile.extraFrames.Minimap.calendarIconType == 1) then
-		GameTimeTexture:Show()
-		GameTimeFrame:GetNormalTexture():SetAlpha(0)
-	end
+
+	local CUI_DayNightTexture = GameTimeFrame:CreateTexture(nil, "ARTWORK", nil, -1)
+	CUI_DayNightTexture:SetTexture("Interface\\Minimap\\UI-TOD-Indicator")
+	CUI_DayNightTexture:SetAllPoints(GameTimeFrame)
+	GameTimeFrame.CUI_DayNightTexture = CUI_DayNightTexture
+	hooksecurefunc(GameTimeFrame, "SetDate", function(self)
+		self:SetText(self.calendarDay)
+	end)
+	local GameTimeFrame_elapsedSinceCalendarUpdate = 0
+	local GameTimeFrame_lastRealmMinute
+	local GameTimeFrame_lastRealmHour
+	GameTimeFrame:HookScript("OnUpdate", function(self, elapsed)
+		GameTimeFrame_elapsedSinceCalendarUpdate = GameTimeFrame_elapsedSinceCalendarUpdate + elapsed
+		if GameTimeFrame_elapsedSinceCalendarUpdate >= 1 then
+			GameTimeFrame_elapsedSinceCalendarUpdate = 0
+			local hour, minute = GetGameTime()
+			local realmMinute = hour * 60 + minute
+			if realmMinute == GameTimeFrame_lastRealmMinute then return end
+			GameTimeFrame_lastRealmMinute = realmMinute
+			local dawn, dusk = 5 * 60 + 30, 21 * 60
+			local left = (realmMinute < dawn or realmMinute >= dusk) and 0.5 or 0
+			CUI_DayNightTexture:SetTexCoord(left, left + 50/128, 0, 50/64)
+			if hour ~= GameTimeFrame_lastRealmHour then
+				GameTimeFrame_lastRealmHour = hour
+				self:SetDate()
+			end
+		end
+	end)
+	GameTimeFrame_lastRealmHour, GameTimeFrame_lastRealmMinute = GetGameTime()
+	GameTimeFrame_lastRealmMinute = GameTimeFrame_lastRealmHour * 60 + GameTimeFrame_lastRealmMinute
+	local GameTimeFrame_dawn, GameTimeFrame_dusk = 5 * 60 + 30, 21 * 60
+	local CUI_DayNightTexture_left = (GameTimeFrame_lastRealmMinute < GameTimeFrame_dawn or GameTimeFrame_lastRealmMinute >= GameTimeFrame_dusk) and 0.5 or 0
+	CUI_DayNightTexture:SetTexCoord(CUI_DayNightTexture_left, CUI_DayNightTexture_left + 50/128, 0, 50/64)
+	GameTimeFrame:SetDate()
+	ClassicUI:UpdateMinimapCalendarIcon()
 	if (ClassicUI.db.profile.extraFrames.Minimap.calendarIconSize == 40) then
 		GameTimeFrame:SetSize(40, 40)
 	elseif (ClassicUI.db.profile.extraFrames.Minimap.calendarIconSize == 50) then
@@ -2907,12 +2974,8 @@ function ClassicUI:EnableOldMinimap()
 	MinimapCluster.Tracking.Button:SetSize(32, 32)
 	MinimapCluster.Tracking.Button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
 
-	MinimapCluster.Tracking.Button:GetNormalTexture():SetTexture(nil)
-	MinimapCluster.Tracking.Button:GetNormalTexture():SetAlpha(0)
-	MinimapCluster.Tracking.Button:GetNormalTexture():Hide()
-	MinimapCluster.Tracking.Button:GetPushedTexture():SetTexture(nil)
-	MinimapCluster.Tracking.Button:GetNormalTexture():SetAlpha(0)
-	MinimapCluster.Tracking.Button:GetNormalTexture():Hide()
+	MinimapCluster.Tracking.Button.StateTexture:SetAlpha(0)
+	MinimapCluster.Tracking.Button.StateTexture:Hide()
 	MinimapCluster.Tracking.Button:CreateTexture("MiniMapTrackingButtonBorder", "BORDER")
 	MinimapCluster.Tracking.ButtonBorder = MiniMapTrackingButtonBorder
 	MinimapCluster.Tracking.ButtonBorder:ClearAllPoints()
@@ -2942,6 +3005,13 @@ function ClassicUI:EnableOldMinimap()
 		MinimapCluster.Tracking.MiniMapTrackingIcon:SetPoint("TOPLEFT", MinimapCluster.Tracking, "TOPLEFT", 6, -6)
 		MinimapCluster.Tracking.MiniMapTrackingIconOverlay:Hide()
 	end)
+
+	MinimapBackdrop.ExternalEventURLButton:SetScale(0.75)
+	hooksecurefunc(MinimapCluster, "ApplyExternalEventURLButtonAnchor", function(self)
+		MinimapBackdrop.ExternalEventURLButton:ClearAllPoints()
+		MinimapBackdrop.ExternalEventURLButton:SetPoint("TOPLEFT", MinimapBackdrop, "TOPLEFT", 20, -103)
+	end)
+	MinimapBackdrop.ExternalEventURLButton:UpdateTransform()
 
 	Minimap.ZoomIn:SetParent(MinimapBackdrop)
 	Minimap.ZoomIn:ClearAllPoints()
@@ -3319,8 +3389,9 @@ function ClassicUI:EnableOldMinimap()
 	hooksecurefunc(MinimapCluster, "SetHeaderUnderneath", function(self, headerUnderneath)
 		self.MinimapContainer.Minimap:ClearAllPoints()
 		self.MinimapContainer.Minimap:SetPoint("CENTER", self, "TOP", 9, -92)
-		self.BorderTop:ClearAllPoints()
-		self.BorderTop:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", 0, 0)
+		self.ZoneTextButton:ClearAllPoints()
+		self.ZoneTextButton:SetPoint("TOPRIGHT", MinimapBackdrop, "TOPRIGHT", -2, 23)
+		ClassicUI:RepositionAddonCompartmentFrame()
 		self.IndicatorFrame:ClearAllPoints()
 		if (ClassicUI.cached_db_profile.extraFrames_Minimap_minimapArrangementType == 2) then	-- cached db value
 			self.IndicatorFrame:SetPoint("TOPRIGHT", self, "TOPRIGHT", 7, -74)
@@ -3348,15 +3419,15 @@ function ClassicUI:EnableOldMinimap()
 	MinimapBorderTop:SetTexCoord(0.25, 0, 0.25, 0.125, 1, 0, 1, 0.125)
 	MinimapBorderTop:SetSize(192, 32)
 	MinimapBorderTop:SetDrawLayer("ARTWORK", 0)
-	MinimapCluster.BorderTop.BottomEdge:Hide()
-	MinimapCluster.BorderTop.Center:Hide()
-	MinimapCluster.BorderTop.TopEdge:Hide()
-	MinimapCluster.BorderTop.LeftEdge:Hide()
-	MinimapCluster.BorderTop.RightEdge:Hide()
-	MinimapCluster.BorderTop.BottomLeftCorner:Hide()
-	MinimapCluster.BorderTop.TopLeftCorner:Hide()
-	MinimapCluster.BorderTop.BottomRightCorner:Hide()
-	MinimapCluster.BorderTop.TopRightCorner:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.BottomEdge:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.Center:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.TopEdge:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.LeftEdge:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.RightEdge:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.BottomLeftCorner:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.TopLeftCorner:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.BottomRightCorner:Hide()
+	MinimapCluster.ZoneTextButton.BorderTop.TopRightCorner:Hide()
 
 	MiniMapWorldMapButton = MinimapCluster.ZoneTextButton
 	MiniMapWorldMapButton:ClearAllPoints()
@@ -3374,6 +3445,12 @@ function ClassicUI:EnableOldMinimap()
 	MiniMapWorldMapButton:GetHighlightTexture():SetSize(28, 28)
 	MiniMapWorldMapButton:GetHighlightTexture():ClearAllPoints()
 	MiniMapWorldMapButton:GetHighlightTexture():SetPoint("TOPRIGHT", MiniMapWorldMapButton, "TOPRIGHT", 2, -2)
+
+	MinimapCluster:HookScript("OnEvent", function(self, event)
+		if event == "PLAYER_ENTERING_WORLD" then
+			self.ZoneTextButton:SetSize(32, 32)
+		end
+	end)
 
 	ClassicUI.Minimap_SetTooltip = function(pvpType, factionName)
 		if (GameTooltip:IsOwned(MinimapZoneTextButton)) then
@@ -3788,101 +3865,64 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	SpellFlyout.Background.Start:Hide()
 	SpellFlyout.Background.Start:SetAlpha(0)
 
-	hooksecurefunc(SpellFlyout, "Toggle", function(self, flyoutButton, flyoutID, isActionBar, specID, showFullTooltip, reason)
-		if (not(self:IsShown()) and self.glyphActivating) then
-			return
-		end
-		if (not(self:IsShown()) and self.flyoutButton == nil) then
-			return
-		end
-		local offSpec = specID and (specID ~= 0)
-		local _, _, numSlots, isKnown = GetFlyoutInfo(flyoutID)
-		if ((not isKnown and not offSpec) or numSlots == 0) then
-			return
-		end
-
-		local direction = flyoutButton:GetPopupDirection()
-		if (not direction) then
-			direction = "UP"
-		end
-
-		local prevButton = nil
-		local numButtons = 0
-		for i = 1, numSlots do
-			local spellID, _, isKnownSlot, _, slotSpecID = GetFlyoutSlotInfo(flyoutID, i)
-			local visible = true
-			local petIndex, petName = GetCallPetSpellInfo(spellID)
-			if (isActionBar and petIndex and (not petName or petName == "")) then
-				visible = false
-			end
-			if (((not offSpec or slotSpecID == 0) and visible and isKnownSlot) or (offSpec and slotSpecID == specID)) then
-				local button = _G["SpellFlyoutPopupButton"..numButtons+1]
-				if (button ~= nil) then
-					if (button.icon ~= nil and button.icon:GetTexCoord() == 0) then
-						-- Init ActionButtonInfo cache for the new SpellFlyoutButton
-						if ClassicUI.cached_ActionButtonInfo.hooked_UpdateButtonArt[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.hooked_UpdateButtonArt[button] = false
-						end
-						if ClassicUI.cached_ActionButtonInfo.hooked_UpdateHotkeys[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.hooked_UpdateHotkeys[button] = false
-						end
-						if ClassicUI.cached_ActionButtonInfo.hooked_UpdateFlyout[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.hooked_UpdateFlyout[button] = false
-						end
-						if ClassicUI.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[button] = false
-						end
-						if ClassicUI.cached_ActionButtonInfo.hooked_UpdateAssistedCombatRotationFrame[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.hooked_UpdateAssistedCombatRotationFrame[button] = false
-						end
-						if ClassicUI.cached_ActionButtonInfo.spellActivationAlertAdjusted[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.spellActivationAlertAdjusted[button] = false
-						end
-						if ClassicUI.cached_ActionButtonInfo.typeActionButton[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.typeActionButton[button] = 6
-						end
-						if ClassicUI.cached_ActionButtonInfo.currentScale[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.currentScale[button] = 1
-						end
-						if ClassicUI.cached_ActionButtonInfo.currLayout[button] == nil then
-							ClassicUI.cached_ActionButtonInfo.currLayout[button] = 1
-						end
-						-- Apply the current layout to the new SpellFlyoutButton (delayed if combat lockdown)
-						ClassicUI:ActionButtonProtectedApplyLayout(button, 6)
-						-- GreyOnCooldown (extra option) hook for the new SpellFlyoutButton (only if GOC_HookGOCSpellFlyout is not being used)
-						if (ClassicUI.cached_db_profile.extraConfigs_GreyOnCooldownConfig_enabled) then	-- cached db value
-							if (GREYONCOOLDOWN_HOOKED == ClassicUI and not(GREYONCOOLDOWN_SPELLFLYOUT_HOOKED)) then
-								ClassicUI:GOC_HookGOCActionButtonUpdate(button)
-							end
-						end
-						-- Apply LossOfControlUI CC Remover (extra option) to the new SpellFlyoutButton
-						if (ClassicUI.cached_db_profile.extraConfigs_LossOfControlUIConfig_enabled) then
-							if (button.enableLOCCooldown) then
-								button.enableLOCCooldown = nil
-							end
-						end
-					end
-					if not(prevButton) then
-						-- Setting 'SpellFlyoutPopupButtonX' position is protected in combat. It is only a minor adjustment, so it is not necessary to delay it, we just skip it if we're in combat lockdown
-						if not(InCombatLockdown()) or not(button:IsProtected()) then
-							if (direction == "UP") then
-								button:SetPoint("BOTTOM", 0, ClassicUI.SPELLFLYOUT_INITIAL_SPACING)
-							elseif (direction == "DOWN") then
-								button:SetPoint("TOP", 0, -ClassicUI.SPELLFLYOUT_INITIAL_SPACING)
-							elseif (direction == "LEFT") then
-								button:SetPoint("RIGHT", -ClassicUI.SPELLFLYOUT_INITIAL_SPACING, 0)
-							elseif (direction == "RIGHT") then
-								button:SetPoint("LEFT", ClassicUI.SPELLFLYOUT_INITIAL_SPACING, 0)
-							end
-						end
-					end
-				end
-				prevButton = button
-				numButtons = numButtons+1
+	hooksecurefunc(SpellFlyout, "UpdateLayout", function(self, flyoutButton)
+		if (#self.buttons == 0) then return end
+		local direction = flyoutButton:GetPopupDirection() or "UP"
+		local firstButton = self.buttons[1]
+		-- Moving the flyout button is protected in combat; skip this minor adjustment during lockdown.
+		if not(InCombatLockdown()) or not(firstButton:IsProtected()) then
+			if (direction == "UP") then
+				firstButton:SetPoint("BOTTOM", 0, ClassicUI.SPELLFLYOUT_INITIAL_SPACING)
+			elseif (direction == "DOWN") then
+				firstButton:SetPoint("TOP", 0, -ClassicUI.SPELLFLYOUT_INITIAL_SPACING)
+			elseif (direction == "LEFT") then
+				firstButton:SetPoint("RIGHT", -ClassicUI.SPELLFLYOUT_INITIAL_SPACING, 0)
+			elseif (direction == "RIGHT") then
+				firstButton:SetPoint("LEFT", ClassicUI.SPELLFLYOUT_INITIAL_SPACING, 0)
 			end
 		end
+	end)
+
+	hooksecurefunc(SpellFlyout, "Toggle", function(self, flyoutButton)
+		if (not(self:IsShown()) or self.flyoutButton ~= flyoutButton) then
+			return
+		end
+		local direction = flyoutButton:GetPopupDirection() or "UP"
+		local numButtons = #self.buttons
 		if (numButtons == 0) then
 			return
+		end
+
+		for _, button in ipairs(self.buttons) do
+			if (ClassicUI.cached_ActionButtonInfo.typeActionButton[button] == nil) then
+				-- Init ActionButtonInfo cache for the new SpellFlyoutButton
+				ClassicUI.cached_ActionButtonInfo.hooked_UpdateButtonArt[button] = false
+				ClassicUI.cached_ActionButtonInfo.hooked_UpdateHotkeys[button] = false
+				ClassicUI.cached_ActionButtonInfo.hooked_UpdateFlyout[button] = false
+				ClassicUI.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[button] = false
+				ClassicUI.cached_ActionButtonInfo.hooked_UpdateAssistedCombatRotationFrame[button] = false
+				ClassicUI.cached_ActionButtonInfo.spellActivationAlertAdjusted[button] = false
+				ClassicUI.cached_ActionButtonInfo.typeActionButton[button] = 6
+				ClassicUI.cached_ActionButtonInfo.currentScale[button] = 1
+				ClassicUI.cached_ActionButtonInfo.currLayout[button] = 1
+			end
+			-- Apply the current layout to the new SpellFlyoutButton (delayed if combat lockdown)
+			-- Pooled buttons may have been inactive when the layout options changed
+			ClassicUI:ActionButtonProtectedApplyLayout(button, 6)
+			-- GreyOnCooldown (extra option) hook for the new SpellFlyoutButton (only if GOC_HookGOCSpellFlyout is not being used)
+			if (ClassicUI.cached_db_profile.extraConfigs_GreyOnCooldownConfig_enabled) then	-- cached db value
+				if (GREYONCOOLDOWN_HOOKED == ClassicUI and not(GREYONCOOLDOWN_SPELLFLYOUT_HOOKED)) then
+					ClassicUI:GOC_HookGOCActionButtonUpdate(button)
+				end
+			end
+			-- Apply LossOfControlUI CC Remover (extra option) to the new SpellFlyoutButton
+			if (ClassicUI.cached_db_profile.extraConfigs_LossOfControlUIConfig_enabled) then
+				if (DISABLELOSSOFCONTROLUI_HOOKED == ClassicUI and not(DISABLELOSSOFCONTROLUI_SPELLFLYOUT_HOOKED)) then
+					if (button.enableLOCCooldown) then
+						button.enableLOCCooldown = nil
+					end
+				end
+			end
 		end
 
 		self.Background.Start:Hide()
@@ -3910,13 +3950,14 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 			self.Background.End:SetTexCoord(0.015625, 0.9140625, 0.59375, 0.9140625, 0.015625, 0.7421875, 0.59375, 0.7421875)
 		end
 		-- Setting 'SpellFlyout' size is protected in combat. It is only a minor adjustment, so it is not necessary to delay it, we just skip it if we're in combat lockdown
-		if ((not(InCombatLockdown()) or not(self:IsProtected())) and (prevButton ~= nil)) then
+		if not(InCombatLockdown()) or not(self:IsProtected()) then
+			local firstButton = self.buttons[1]
 			if (direction == "UP" or direction == "DOWN") then
-				self:SetWidth(prevButton:GetWidth())
-				self:SetHeight((prevButton:GetHeight()+ClassicUI.SPELLFLYOUT_DEFAULT_SPACING) * numButtons - ClassicUI.SPELLFLYOUT_DEFAULT_SPACING + ClassicUI.SPELLFLYOUT_INITIAL_SPACING + ClassicUI.SPELLFLYOUT_FINAL_SPACING)
+				self:SetWidth(firstButton:GetWidth())
+				self:SetHeight((firstButton:GetHeight()+ClassicUI.SPELLFLYOUT_DEFAULT_SPACING) * numButtons - ClassicUI.SPELLFLYOUT_DEFAULT_SPACING + ClassicUI.SPELLFLYOUT_INITIAL_SPACING + ClassicUI.SPELLFLYOUT_FINAL_SPACING)
 			else
-				self:SetHeight(prevButton:GetHeight())
-				self:SetWidth((prevButton:GetWidth()+ClassicUI.SPELLFLYOUT_DEFAULT_SPACING) * numButtons - ClassicUI.SPELLFLYOUT_DEFAULT_SPACING + ClassicUI.SPELLFLYOUT_INITIAL_SPACING + ClassicUI.SPELLFLYOUT_FINAL_SPACING)
+				self:SetHeight(firstButton:GetHeight())
+				self:SetWidth((firstButton:GetWidth()+ClassicUI.SPELLFLYOUT_DEFAULT_SPACING) * numButtons - ClassicUI.SPELLFLYOUT_DEFAULT_SPACING + ClassicUI.SPELLFLYOUT_INITIAL_SPACING + ClassicUI.SPELLFLYOUT_FINAL_SPACING)
 			end
 		end
 		-- self:SetBorderSize(37)	-- 'SetBorderSize' function was removed, its functionality is recreated below
@@ -4883,7 +4924,7 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	ClassicUI.MainMenuBarVehicleLeaveButton_Relocate = function(self)
 		if self:CanExitVehicle() then
 			self:ClearAllPoints()
-			if (IsPossessBarVisible() and PossessButton2 ~= nil) then
+			if (C_ActionBar.IsPossessBarVisible() and PossessButton2 ~= nil) then
 				self:SetPoint("LEFT", PossessButton2, "RIGHT", 30, 0)
 			elseif (GetNumShapeshiftForms() > 0) then
 				self:SetPoint("LEFT", _G["StanceButton"..GetNumShapeshiftForms()], "RIGHT", 30, 0)
@@ -5014,10 +5055,11 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 		local numButtonsAdded = 0
 		for k, v in pairs(ClassicUI.db.profile.barsConfig.MicroButtons) do
 			if ((type(v) == 'table') and (type(v.order) == 'number')) then
-				if (not(v.hideMicroButton) or v.keepGapMicroButton) then
+				local button = _G[k]
+				if button and button.layoutIndex and (not(v.hideMicroButton) or v.keepGapMicroButton) then
 					ClassicUI.MicroButtonsGroupOrderInfo.current[v.order] = {
 						name = k,
-						button = _G[k],
+						button = button,
 						priority = v.priority
 					}
 					numButtonsAdded = numButtonsAdded + 1
@@ -5076,10 +5118,10 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 		local otherButtons = { }
 		for k, v in pairs(ClassicUI.db.profile.barsConfig.MicroButtons) do
 			if ((type(v) == 'table') and (type(v.order) == 'number')) then
-				otherButtons[v.order] = {
-					name = k,
-					button = _G[k]
-				}
+				local button = _G[k]
+				if button and button.layoutIndex then
+					otherButtons[v.order] = { name = k, button = button }
+				end
 			end
 		end
 		-- SetPoint for the ordered buttons shown
@@ -5136,7 +5178,7 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 			if (v) then
 				k:Hide()
 			else
-				if not(ClassicUI.db.profile.barsConfig.MicroButtons[k:GetName()].hideMicroButton) then
+				if k.layoutIndex and not(ClassicUI.db.profile.barsConfig.MicroButtons[k:GetName()].hideMicroButton) then
 					k:Show()
 				end
 				ClassicUI.MicroButtonsGroupOrderInfo.forceHidden[k] = nil
@@ -5147,7 +5189,9 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	-- Function to update the parent frame of all MicroButtons
 	ClassicUI.UpdateMicroButtonsParent = function(parent)
 		for k, _ in pairs(ClassicUI.MicroButtonsGroup) do
-			k:SetParent(parent)
+			if k.layoutIndex then
+				k:SetParent(parent)
+			end
 		end
 	end
 
@@ -5189,7 +5233,9 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 			if not(ClassicUI.mbIsStacked) then	-- do this only once, when switching from unstacked to stacked
 				-- SetScale of MicroButtons to normal size when stacked
 				for k, _ in pairs(ClassicUI.MicroButtonsGroup) do
-					k:SetScale(1)
+					if k.layoutIndex then
+						k:SetScale(1)
+					end
 				end
 				-- SetPoint of the other MicroButtons to unset their offsets
 				for k, v in pairs(ClassicUI.MicroButtonsGroupOrderInfo.current) do
@@ -5208,7 +5254,9 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 			if (ClassicUI.mbIsStacked) then	-- do this only once, when switching from stacked to unstacked
 				-- SetScale of MicroButtons to the selected value size
 				for k, _ in pairs(ClassicUI.MicroButtonsGroup) do
-					k:SetScale(ClassicUI.db.profile.barsConfig.MicroButtons.scale)
+					if k.layoutIndex then
+						k:SetScale(ClassicUI.db.profile.barsConfig.MicroButtons.scale)
+					end
 				end
 				-- SetPoint of the other MicroButtons to set their offsets
 				for k, v in pairs(ClassicUI.MicroButtonsGroupOrderInfo.current) do
@@ -5864,32 +5912,19 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	HousingMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetSize(18, 18)
 	HousingMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:ClearAllPoints()
 	HousingMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetPoint("CENTER", HousingMicroButton.CUI_NotificationOverlay, "TOP", 0, -5)
-	ClassicUI.hook_HousingMicroButton_HousingTutorialsNewPipMixin_Init = function(self)
+	ClassicUI.hook_HousingMicroButton_SetHasNotification = function(self)
 		if (ClassicUI.cached_db_profile.barsConfig_MicroButtons_HousingMicroButton_classicNotificationMicroButton) then	-- cached db value
-			HousingMicroButton.NotificationOverlay:SetShown(false)
-			HousingMicroButton.CUI_NotificationOverlay:SetShown(true)
-		end
-	end
-	ClassicUI.hook_HousingMicroButton_HousingTutorialsNewPipMixin_OnHousingDashboardToggled = function(self)
-		if (ClassicUI.cached_db_profile.barsConfig_MicroButtons_HousingMicroButton_classicNotificationMicroButton) then	-- cached db value
-			HousingMicroButton.NotificationOverlay:SetShown(false)
-			if HousingDashboardFrame:IsShown() then
-				HousingMicroButton.CUI_NotificationOverlay:SetShown(false)
-			end
+			self.NotificationOverlay:SetAlpha(0)
+			self.CUI_NotificationOverlay:SetShown(self:HasNotification() or ClassicUI.showingTempHousingNotification ~= nil)
 		end
 	end
 	if (ClassicUI.db.profile.barsConfig.MicroButtons.HousingMicroButton.classicNotificationMicroButton) then
-		if not(ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_Init) then
-			hooksecurefunc(HousingTutorialsNewPipMixin, "Init", ClassicUI.hook_HousingMicroButton_HousingTutorialsNewPipMixin_Init)
-			ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_Init = true
+		if not(ClassicUI.hooked_HousingMicroButton_SetHasNotification) then
+			hooksecurefunc(HousingMicroButton, "SetHasNotification", ClassicUI.hook_HousingMicroButton_SetHasNotification)
+			ClassicUI.hooked_HousingMicroButton_SetHasNotification = true
 		end
-		if not(ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_OnHousingDashboardToggled) then
-			hooksecurefunc(HousingTutorialsNewPipMixin, "OnHousingDashboardToggled", ClassicUI.hook_HousingMicroButton_HousingTutorialsNewPipMixin_OnHousingDashboardToggled)
-			ClassicUI.hooked_HousingMicroButton_HousingTutorialsNewPipMixin_OnHousingDashboardToggled = true
-		end
-		HousingMicroButton.CUI_NotificationOverlay:SetShown(HousingMicroButton.NotificationOverlay:IsShown())
+		HousingMicroButton.CUI_NotificationOverlay:SetShown(HousingMicroButton:HasNotification())
 		HousingMicroButton.NotificationOverlay:SetAlpha(0)
-		HousingMicroButton.NotificationOverlay:Hide()
 	else
 		HousingMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 		HousingMicroButton.CUI_NotificationOverlay:Hide()
@@ -5994,24 +6029,19 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	GuildMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetSize(18, 18)
 	GuildMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:ClearAllPoints()
 	GuildMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetPoint("CENTER", GuildMicroButton.CUI_NotificationOverlay, "TOP", 0, -5)
-	ClassicUI.hook_GuildMicroButton_UpdateNotificationIcon = function(self)
+	ClassicUI.hook_GuildMicroButton_SetHasNotification = function(self)
 		if (ClassicUI.cached_db_profile.barsConfig_MicroButtons_GuildMicroButton_classicNotificationMicroButton) then	-- cached db value
-			self.NotificationOverlay:SetShown(false)
-			if C_Club_IsEnabled() and self:IsEnabled() then
-				self.CUI_NotificationOverlay:SetShown(C_SocialRestrictions_CanReceiveChat() and (self:HasUnseenInvitations() or CommunitiesUtil_DoesAnyCommunityHaveUnreadMessages()))
-			else
-				self.CUI_NotificationOverlay:SetShown(false)
-			end
+			self.NotificationOverlay:SetAlpha(0)
+			self.CUI_NotificationOverlay:SetShown(self:HasNotification() or ClassicUI.showingTempGuildNotification ~= nil)
 		end
 	end
 	if (ClassicUI.db.profile.barsConfig.MicroButtons.GuildMicroButton.classicNotificationMicroButton) then
-		if not(ClassicUI.hooked_GuildMicroButton_UpdateNotificationIcon) then
-			hooksecurefunc(GuildMicroButton, "UpdateNotificationIcon", ClassicUI.hook_GuildMicroButton_UpdateNotificationIcon)
-			ClassicUI.hooked_GuildMicroButton_UpdateNotificationIcon = true
+		if not(ClassicUI.hooked_GuildMicroButton_SetHasNotification) then
+			hooksecurefunc(GuildMicroButton, "SetHasNotification", ClassicUI.hook_GuildMicroButton_SetHasNotification)
+			ClassicUI.hooked_GuildMicroButton_SetHasNotification = true
 		end
-		GuildMicroButton.CUI_NotificationOverlay:SetShown(GuildMicroButton.NotificationOverlay:IsShown())
+		GuildMicroButton.CUI_NotificationOverlay:SetShown(GuildMicroButton:HasNotification())
 		GuildMicroButton.NotificationOverlay:SetAlpha(0)
-		GuildMicroButton.NotificationOverlay:Hide()
 	else
 		GuildMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 		GuildMicroButton.CUI_NotificationOverlay:Hide()
@@ -6331,22 +6361,19 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	EJMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetSize(18, 18)
 	EJMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:ClearAllPoints()
 	EJMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetPoint("CENTER", EJMicroButton.CUI_NotificationOverlay, "TOP", 0, -5)
-	ClassicUI.hook_EJMicroButton_UpdateNotificationIcon = function(self)
+	ClassicUI.hook_EJMicroButton_SetHasNotification = function(self)
 		if (ClassicUI.cached_db_profile.barsConfig_MicroButtons_EJMicroButton_classicNotificationMicroButton) then	-- cached db value
-			self.NotificationOverlay:SetShown(false)
-			local show = not GetCVarBitfield("closedInfoFramesAccountWide", Enum.FrameTutorialAccount.EnconterJournalTutorialsTabSeen)
-			local journeyTutorial = not GetCVarBitfield("closedInfoFrames", LE_FRAME_TUTORIAL_JOURNEYS_TAB)
-			self.CUI_NotificationOverlay:SetShown(show or journeyTutorial)
+			self.NotificationOverlay:SetAlpha(0)
+			self.CUI_NotificationOverlay:SetShown(self:HasNotification() or ClassicUI.showingTempEJNotification ~= nil)
 		end
 	end
 	if (ClassicUI.db.profile.barsConfig.MicroButtons.EJMicroButton.classicNotificationMicroButton) then
-		if not(ClassicUI.hooked_EJMicroButton_UpdateNotificationIcon) then
-			hooksecurefunc(EJMicroButton, "UpdateNotificationIcon", ClassicUI.hook_EJMicroButton_UpdateNotificationIcon)
-			ClassicUI.hooked_EJMicroButton_UpdateNotificationIcon = true
+		if not(ClassicUI.hooked_EJMicroButton_SetHasNotification) then
+			hooksecurefunc(EJMicroButton, "SetHasNotification", ClassicUI.hook_EJMicroButton_SetHasNotification)
+			ClassicUI.hooked_EJMicroButton_SetHasNotification = true
 		end
-		EJMicroButton.CUI_NotificationOverlay:SetShown(EJMicroButton.NotificationOverlay:IsShown())
+		EJMicroButton.CUI_NotificationOverlay:SetShown(EJMicroButton:HasNotification())
 		EJMicroButton.NotificationOverlay:SetAlpha(0)
-		EJMicroButton.NotificationOverlay:Hide()
 	else
 		EJMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 		EJMicroButton.CUI_NotificationOverlay:Hide()
@@ -6481,6 +6508,34 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	StoreMicroButton.FlashBorder:SetSize(34, 44)
 	StoreMicroButton.FlashBorder:SetDrawLayer("OVERLAY", 0)
 	StoreMicroButton.FlashBorder:SetPoint("TOPLEFT", StoreMicroButton, "TOPLEFT", -2, 3)
+	StoreMicroButton.CUI_NotificationOverlay = CreateFrame("Frame", "StoreMicroButton_CUI_NotificationOverlay", StoreMicroButton)
+	StoreMicroButton.CUI_NotificationOverlay:SetFrameStrata("MEDIUM")
+	StoreMicroButton.CUI_NotificationOverlay:SetFrameLevel(500)
+	StoreMicroButton.CUI_NotificationOverlay:ClearAllPoints()
+	StoreMicroButton.CUI_NotificationOverlay:SetAllPoints(StoreMicroButton)
+	StoreMicroButton.CUI_NotificationOverlay:CreateTexture("StoreMicroButton_CUI_NotificationOverlay_UnreadNotificationIcon", "OVERLAY")
+	StoreMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon = StoreMicroButton_CUI_NotificationOverlay_UnreadNotificationIcon
+	StoreMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetAtlas("hud-microbutton-communities-icon-notification")
+	StoreMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetSize(18, 18)
+	StoreMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:ClearAllPoints()
+	StoreMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetPoint("CENTER", StoreMicroButton.CUI_NotificationOverlay, "TOP", 0, -5)
+	ClassicUI.hook_StoreMicroButton_SetHasNotification = function(self)
+		if (ClassicUI.cached_db_profile.barsConfig_MicroButtons_StoreMicroButton_classicNotificationMicroButton) then	-- cached db value
+			self.NotificationOverlay:SetAlpha(0)
+			self.CUI_NotificationOverlay:SetShown(self:HasNotification() or ClassicUI.showingTempStoreNotification ~= nil)
+		end
+	end
+	if (ClassicUI.db.profile.barsConfig.MicroButtons.StoreMicroButton.classicNotificationMicroButton) then
+		if not(ClassicUI.hooked_StoreMicroButton_SetHasNotification) then
+			hooksecurefunc(StoreMicroButton, "SetHasNotification", ClassicUI.hook_StoreMicroButton_SetHasNotification)
+			ClassicUI.hooked_StoreMicroButton_SetHasNotification = true
+		end
+		StoreMicroButton.CUI_NotificationOverlay:SetShown(StoreMicroButton:HasNotification())
+		StoreMicroButton.NotificationOverlay:SetAlpha(0)
+	else
+		StoreMicroButton.CUI_NotificationOverlay:SetAlpha(0)
+		StoreMicroButton.CUI_NotificationOverlay:Hide()
+	end
 	hooksecurefunc(StoreMicroButton, "SetPushed", ClassicUI.hook_MicroButtonSetStateFunc)
 	hooksecurefunc(StoreMicroButton, "SetNormal", ClassicUI.hook_MicroButtonSetStateFunc)
 	StoreMicroButton:HookScript("OnEnter", ClassicUI.hookscript_MicroButtonOnEnter)
@@ -6601,21 +6656,19 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	MainMenuMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetSize(18, 18)
 	MainMenuMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:ClearAllPoints()
 	MainMenuMicroButton.CUI_NotificationOverlay.UnreadNotificationIcon:SetPoint("CENTER", MainMenuMicroButton.CUI_NotificationOverlay, "TOP", 0, -5)
-	ClassicUI.hook_MainMenuMicroButton_UpdateNotificationIcon = function(self)
+	ClassicUI.hook_MainMenuMicroButton_SetHasNotification = function(self)
 		if (ClassicUI.cached_db_profile.barsConfig_MicroButtons_MainMenuMicroButton_classicNotificationMicroButton) then	-- cached db value
-			self.NotificationOverlay:SetShown(false)
-			local needEditModeNotification = EditModeManagerFrame:CanEnterEditMode() and EditModeManagerFrame.Tutorial:HasHelptipsToShow()
-			self.CUI_NotificationOverlay:SetShown(needEditModeNotification or CurrentVersionHasNewUnseenSettings())
+			self.NotificationOverlay:SetAlpha(0)
+			self.CUI_NotificationOverlay:SetShown(self:HasNotification() or ClassicUI.showingTempMainMenuNotification ~= nil)
 		end
 	end
 	if (ClassicUI.db.profile.barsConfig.MicroButtons.MainMenuMicroButton.classicNotificationMicroButton) then
-		if not(ClassicUI.hooked_MainMenuMicroButton_UpdateNotificationIcon) then
-			hooksecurefunc(MainMenuMicroButton, "UpdateNotificationIcon", ClassicUI.hook_MainMenuMicroButton_UpdateNotificationIcon)
-			ClassicUI.hooked_MainMenuMicroButton_UpdateNotificationIcon = true
+		if not(ClassicUI.hooked_MainMenuMicroButton_SetHasNotification) then
+			hooksecurefunc(MainMenuMicroButton, "SetHasNotification", ClassicUI.hook_MainMenuMicroButton_SetHasNotification)
+			ClassicUI.hooked_MainMenuMicroButton_SetHasNotification = true
 		end
-		MainMenuMicroButton.CUI_NotificationOverlay:SetShown(MainMenuMicroButton.NotificationOverlay:IsShown())
+		MainMenuMicroButton.CUI_NotificationOverlay:SetShown(MainMenuMicroButton:HasNotification())
 		MainMenuMicroButton.NotificationOverlay:SetAlpha(0)
-		MainMenuMicroButton.NotificationOverlay:Hide()
 	else
 		MainMenuMicroButton.CUI_NotificationOverlay:SetAlpha(0)
 		MainMenuMicroButton.CUI_NotificationOverlay:Hide()
@@ -6847,8 +6900,15 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	end)
 
 	-- [MicroButtons] -> Set the current position and scale
-	if not(PetBattleFrame.BottomFrame.MicroButtonFrame:IsVisible()) then
-		if ActionBarController_GetCurrentActionBarState() == LE_ACTIONBAR_STATE_OVERRIDE then
+	ClassicUI.RestoreMicroButtonsLayout = function(self)
+		if self.databaseCleaned then return end	-- [DB Integrity Check]
+		if self.microMenuAddedButtons == MicroMenu.addedButtons then return end
+		self.SetOrderInfoMicroButtons()
+		local petBattleMicroButtons = PetBattleFrame.BottomFrame.MicroButtonFrame
+		if petBattleMicroButtons:IsVisible() then
+			self.UpdateMicroButtonsParent(petBattleMicroButtons)
+			self.MoveMicroButtons("TOPLEFT", petBattleMicroButtons, "TOPLEFT", -11.5, 7.5, true)
+		elseif ActionBarController_GetCurrentActionBarState() == LE_ACTIONBAR_STATE_OVERRIDE then
 			local anchorX, anchorY = 542, 41
 			if OverrideActionBar.HasExit and OverrideActionBar.HasPitch then
 				anchorX = 625
@@ -6857,20 +6917,30 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 			elseif OverrideActionBar.HasExit then
 				anchorX = 537
 			end
-			ClassicUI.UpdateMicroButtonsParent(OverrideActionBar)
-			ClassicUI.MoveMicroButtons("BOTTOMLEFT", OverrideActionBar, "BOTTOMLEFT", anchorX, anchorY, true)
+			self.UpdateMicroButtonsParent(OverrideActionBar)
+			self.MoveMicroButtons("BOTTOMLEFT", OverrideActionBar, "BOTTOMLEFT", anchorX, anchorY, true)
 		else
-			ClassicUI.UpdateMicroButtonsParent(CUI_MainMenuBarArtFrame)
-			ClassicUI.MoveMicroButtons("BOTTOMLEFT", CUI_MainMenuBarArtFrame, "BOTTOMLEFT", 556 + ClassicUI.db.profile.barsConfig.MicroButtons.xOffset, 2 + ClassicUI.db.profile.barsConfig.MicroButtons.yOffset, false)
-			for k, _ in pairs(ClassicUI.MicroButtonsGroup) do
-				k:SetScale(ClassicUI.db.profile.barsConfig.MicroButtons.scale)
+			self.UpdateMicroButtonsParent(CUI_MainMenuBarArtFrame)
+			self.MoveMicroButtons("BOTTOMLEFT", CUI_MainMenuBarArtFrame, "BOTTOMLEFT", 556 + self.db.profile.barsConfig.MicroButtons.xOffset, 2 + self.db.profile.barsConfig.MicroButtons.yOffset, false)
+		end
+		for button in pairs(self.MicroButtonsGroup) do
+			if button.layoutIndex then
+				button:SetScale(self.mbIsStacked and 1 or self.db.profile.barsConfig.MicroButtons.scale)
+				if self.db.profile.barsConfig.MicroButtons[button:GetName()].hideMicroButton then
+					button:Hide()
+				end
 			end
 		end
-	else
-		ClassicUI.UpdateMicroButtonsParent(PetBattleFrame.BottomFrame.MicroButtonFrame)
-		ClassicUI.MoveMicroButtons("TOPLEFT", PetBattleFrame.BottomFrame.MicroButtonFrame, "TOPLEFT", -11.5, 7.5, true)
+		self.SetPointsMicroButtons()
+		self.microMenuAddedButtons = MicroMenu.addedButtons
 	end
-	ClassicUI.SetPointsMicroButtons()
+
+	ClassicUI:RestoreMicroButtonsLayout()
+	MicroMenuContainer:HookScript("OnEvent", function(_, event)
+		if event == "PLAYER_ENTERING_WORLD" or event == "GAME_RULES_CHANGED" then
+			ClassicUI:RestoreMicroButtonsLayout()
+		end
+	end)
 
 	-- [Bags]
 	ClassicUI.BaseBagSlotButton_UpdateTextures = function(self)
@@ -6906,6 +6976,11 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 		self:GetNormalTexture():SetAlpha(1)
 		self:GetNormalTexture():ClearAllPoints()
 		self:GetNormalTexture():SetPoint("CENTER", self, "CENTER", 0, -1)
+
+		if (self == MainMenuBarBackpackButton and not(MainMenuBarBackpackButtonIconTexture:IsShown())) then
+			MainMenuBarBackpackButtonIconTexture:SetTexture("Interface\\Buttons\\Button-Backpack-Up")
+			MainMenuBarBackpackButtonIconTexture:Show()
+		end
 	end
 
 	for i = 0, 3 do
@@ -6991,6 +7066,7 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	MainMenuBarBackpackButton.CircleMask:Hide()
 	ClassicUI.BaseBagSlotButton_UpdateTextures(MainMenuBarBackpackButton)
 	MainMenuBarBackpackButtonIconTexture:SetTexture("Interface\\Buttons\\Button-Backpack-Up")
+	MainMenuBarBackpackButtonIconTexture:Show()
 	MainMenuBarBackpackButton:SetParent(CUI_MainMenuBarArtFrame)
 	MainMenuBarBackpackButton:SetSize(30, 30)
 	MainMenuBarBackpackButton.IconBorder:SetSize(30, 30)
@@ -7019,9 +7095,6 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	ClassicUI:ReLayoutMainFrames()
 
 	--[StatusBars]
-	local CUI_StatusTrackingBarManager_DummyParent = CreateFrame("Frame", "CUI_StatusTrackingBarManager_DummyParent", CUI_MainMenuBar) -- dummy parent so that Blizzard continues to manage the status bar animations
-	CUI_StatusTrackingBarManager_DummyParent:Show()
-	CUI_StatusTrackingBarManager_DummyParent:SetAlpha(0)
 	StatusTrackingBarManager:SetParent(CUI_MainMenuBar)
 	StatusTrackingBarManager:ClearAllPoints()
 	StatusTrackingBarManager:SetPoint("BOTTOM", CUI_MainMenuBar, "BOTTOM", 0, 0)
@@ -7029,8 +7102,6 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	StatusTrackingBarManager.MainStatusTrackingBarContainer.BarFrameTexture:SetSize(1024, 7)
 	StatusTrackingBarManager.MainStatusTrackingBarContainer:ClearAllPoints()
 	StatusTrackingBarManager.MainStatusTrackingBarContainer:SetPoint("BOTTOM", CUI_MainMenuBar, "TOP", 0, -3)
-	StatusTrackingBarManager.MainStatusTrackingBarContainer.oriparent = StatusTrackingBarManager.MainStatusTrackingBarContainer:GetParent()
-	StatusTrackingBarManager.MainStatusTrackingBarContainer:SetParent(CUI_StatusTrackingBarManager_DummyParent)
 	for _, animation in ipairs({ StatusTrackingBarManager.MainStatusTrackingBarContainer.FadeInAnimation:GetAnimations() }) do
 		if (animation:GetDuration() > 0.01) then
 			animation:SetDuration(0.01)
@@ -7051,8 +7122,6 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	StatusTrackingBarManager.SecondaryStatusTrackingBarContainer.BarFrameTexture:SetSize(1024, 10)
 	StatusTrackingBarManager.SecondaryStatusTrackingBarContainer:ClearAllPoints()
 	StatusTrackingBarManager.SecondaryStatusTrackingBarContainer:SetPoint("TOP", CUI_MainMenuBar, "TOP", 0, 0)
-	StatusTrackingBarManager.SecondaryStatusTrackingBarContainer.oriparent = StatusTrackingBarManager.SecondaryStatusTrackingBarContainer:GetParent()
-	StatusTrackingBarManager.SecondaryStatusTrackingBarContainer:SetParent(CUI_StatusTrackingBarManager_DummyParent)
 	for _, animation in ipairs({ StatusTrackingBarManager.SecondaryStatusTrackingBarContainer.FadeInAnimation:GetAnimations() }) do
 		if (animation:GetDuration() > 0.01) then
 			animation:SetDuration(0.01)
@@ -7069,6 +7138,16 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 		bar:SetParent(StatusTrackingBarManager)
 		tblinsert(ClassicUI.STBMbars, bar)
 		tblinsert(ClassicUI.STBMSecBars, bar)
+	end
+	for _, container in ipairs({ StatusTrackingBarManager.MainStatusTrackingBarContainer, StatusTrackingBarManager.SecondaryStatusTrackingBarContainer }) do
+		for divider in container.HorizontalDividersPool:EnumerateActive() do
+			divider:SetAlpha(0)
+		end
+		hooksecurefunc(container, "UpdateDividers", function(self)
+			for divider in self.HorizontalDividersPool:EnumerateActive() do
+				divider:SetAlpha(0)
+			end
+		end)
 	end
 	StatusTrackingBarManager:CreateTexture("StatusTrackingBarManager_TopBarFrameTexture0", "ARTWORK")
 	StatusTrackingBarManager.TopBarFrameTexture0 = StatusTrackingBarManager_TopBarFrameTexture0
@@ -7418,9 +7497,13 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 	-- Hooks to keep action bars updated with changes
 	hooksecurefunc("MultiActionBar_Update", ClassicUI.UpdatedStatusBarsEvent)
 	hooksecurefunc(StatusTrackingBarManager, "UpdateBarsShown", ClassicUI.UpdatedStatusBarsEvent)
+	-- Edit Mode calls the manager directly and resizes both bars and their StatusBars.
+	hooksecurefunc(StatusTrackingBarManager, "CheckForLayoutChange", function(self)
+		ClassicUI:StatusTrackingBarManager_UpdateBarsShown()
+	end)
 	hooksecurefunc("ActionBarController_UpdateAll", ClassicUI.UpdatedStatusBarsEvent)
 	hooksecurefunc(StatusTrackingBarManager.MainStatusTrackingBarContainer, "SetShownBar", function(self, barIndex)
-		local stbm = self.oriparent
+		local stbm = self:GetStatusTrackingManager()
 		if (barIndex > 0) then
 			ClassicUI.StatusTrackingBarManager_LayoutBar(stbm, self.bars[barIndex], false)
 		else
@@ -7433,7 +7516,7 @@ function ClassicUI:MF_PLAYER_ENTERING_WORLD()
 		end
 	end)
 	hooksecurefunc(StatusTrackingBarManager.SecondaryStatusTrackingBarContainer, "SetShownBar", function(self, barIndex)
-		local stbm = self.oriparent
+		local stbm = self:GetStatusTrackingManager()
 		if (barIndex > 0) then
 			ClassicUI.StatusTrackingBarManager_LayoutBar(stbm, self.bars[barIndex], true)
 		else
@@ -7745,7 +7828,7 @@ ClassicUI.CreateClassicAutoCastable = function(iActionButton)
 	-- Recreate the classic animation frames, textures and animations
 	local parentName = iActionButton:GetName()
 
-	local iabcact = iActionButton:CreateTexture(parentName.."ClassicAutoCastable", "OVERLAY", nil, 1)
+	local iabcact = iActionButton:CreateTexture(parentName and parentName.."ClassicAutoCastable", "OVERLAY", nil, 1)
 	iabcact:SetTexture("Interface\\Buttons\\UI-AutoCastableOverlay")
 
 	iabcact:SetSize(58, 58)
@@ -7786,11 +7869,14 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	if (iActionButton.ClassicAutoCastShine) then return end
 
 	-- Recreate the classic animation frames, textures and animations
-	local parentName = iActionButton:GetName().."ClassicShine"
+	local parentName = iActionButton:GetName()
+	if parentName then
+		parentName = parentName.."ClassicShine"
+	end
 	local iabcset = CreateFrame("Frame", parentName, iActionButton)
 	iabcset.sparkles = {}
 
-	iabcset.sparkles[1] = iabcset:CreateTexture(parentName.."1", "OVERLAY")
+	iabcset.sparkles[1] = iabcset:CreateTexture(parentName and parentName.."1", "OVERLAY")
 	iabcset.sparkles[1]:SetBlendMode("ADD")
 	iabcset.sparkles[1]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[1]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7799,7 +7885,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[1]:SetSize(13, 13)
 	iabcset.sparkles[1]:Hide()
 
-	iabcset.sparkles[2] = iabcset:CreateTexture(parentName.."2", "OVERLAY")
+	iabcset.sparkles[2] = iabcset:CreateTexture(parentName and parentName.."2", "OVERLAY")
 	iabcset.sparkles[2]:SetBlendMode("ADD")
 	iabcset.sparkles[2]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[2]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7808,7 +7894,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[2]:SetSize(10, 10)
 	iabcset.sparkles[2]:Hide()
 
-	iabcset.sparkles[3] = iabcset:CreateTexture(parentName.."3", "OVERLAY")
+	iabcset.sparkles[3] = iabcset:CreateTexture(parentName and parentName.."3", "OVERLAY")
 	iabcset.sparkles[3]:SetBlendMode("ADD")
 	iabcset.sparkles[3]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[3]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7817,7 +7903,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[3]:SetSize(7, 7)
 	iabcset.sparkles[3]:Hide()
 
-	iabcset.sparkles[4] = iabcset:CreateTexture(parentName.."4", "OVERLAY")
+	iabcset.sparkles[4] = iabcset:CreateTexture(parentName and parentName.."4", "OVERLAY")
 	iabcset.sparkles[4]:SetBlendMode("ADD")
 	iabcset.sparkles[4]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[4]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7826,7 +7912,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[4]:SetSize(4, 4)
 	iabcset.sparkles[4]:Hide()
 
-	iabcset.sparkles[5] = iabcset:CreateTexture(parentName.."5", "OVERLAY")
+	iabcset.sparkles[5] = iabcset:CreateTexture(parentName and parentName.."5", "OVERLAY")
 	iabcset.sparkles[5]:SetBlendMode("ADD")
 	iabcset.sparkles[5]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[5]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7835,7 +7921,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[5]:SetSize(13, 13)
 	iabcset.sparkles[5]:Hide()
 
-	iabcset.sparkles[6] = iabcset:CreateTexture(parentName.."6", "OVERLAY")
+	iabcset.sparkles[6] = iabcset:CreateTexture(parentName and parentName.."6", "OVERLAY")
 	iabcset.sparkles[6]:SetBlendMode("ADD")
 	iabcset.sparkles[6]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[6]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7844,7 +7930,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[6]:SetSize(10, 10)
 	iabcset.sparkles[6]:Hide()
 
-	iabcset.sparkles[7] = iabcset:CreateTexture(parentName.."7", "OVERLAY")
+	iabcset.sparkles[7] = iabcset:CreateTexture(parentName and parentName.."7", "OVERLAY")
 	iabcset.sparkles[7]:SetBlendMode("ADD")
 	iabcset.sparkles[7]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[7]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7853,7 +7939,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[7]:SetSize(7, 7)
 	iabcset.sparkles[7]:Hide()
 
-	iabcset.sparkles[8] = iabcset:CreateTexture(parentName.."8", "OVERLAY")
+	iabcset.sparkles[8] = iabcset:CreateTexture(parentName and parentName.."8", "OVERLAY")
 	iabcset.sparkles[8]:SetBlendMode("ADD")
 	iabcset.sparkles[8]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[8]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7862,7 +7948,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[8]:SetSize(4, 4)
 	iabcset.sparkles[8]:Hide()
 
-	iabcset.sparkles[9] = iabcset:CreateTexture(parentName.."9", "OVERLAY")
+	iabcset.sparkles[9] = iabcset:CreateTexture(parentName and parentName.."9", "OVERLAY")
 	iabcset.sparkles[9]:SetBlendMode("ADD")
 	iabcset.sparkles[9]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[9]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7871,7 +7957,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[9]:SetSize(13, 13)
 	iabcset.sparkles[9]:Hide()
 
-	iabcset.sparkles[10] = iabcset:CreateTexture(parentName.."10", "OVERLAY")
+	iabcset.sparkles[10] = iabcset:CreateTexture(parentName and parentName.."10", "OVERLAY")
 	iabcset.sparkles[10]:SetBlendMode("ADD")
 	iabcset.sparkles[10]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[10]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7880,7 +7966,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[10]:SetSize(10, 10)
 	iabcset.sparkles[10]:Hide()
 
-	iabcset.sparkles[11] = iabcset:CreateTexture(parentName.."11", "OVERLAY")
+	iabcset.sparkles[11] = iabcset:CreateTexture(parentName and parentName.."11", "OVERLAY")
 	iabcset.sparkles[11]:SetBlendMode("ADD")
 	iabcset.sparkles[11]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[11]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7889,7 +7975,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[11]:SetSize(7, 7)
 	iabcset.sparkles[11]:Hide()
 
-	iabcset.sparkles[12] = iabcset:CreateTexture(parentName.."12", "OVERLAY")
+	iabcset.sparkles[12] = iabcset:CreateTexture(parentName and parentName.."12", "OVERLAY")
 	iabcset.sparkles[12]:SetBlendMode("ADD")
 	iabcset.sparkles[12]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[12]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7898,7 +7984,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[12]:SetSize(4, 4)
 	iabcset.sparkles[12]:Hide()
 
-	iabcset.sparkles[13] = iabcset:CreateTexture(parentName.."13", "OVERLAY")
+	iabcset.sparkles[13] = iabcset:CreateTexture(parentName and parentName.."13", "OVERLAY")
 	iabcset.sparkles[13]:SetBlendMode("ADD")
 	iabcset.sparkles[13]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[13]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7907,7 +7993,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[13]:SetSize(13, 13)
 	iabcset.sparkles[13]:Hide()
 
-	iabcset.sparkles[14] = iabcset:CreateTexture(parentName.."14", "OVERLAY")
+	iabcset.sparkles[14] = iabcset:CreateTexture(parentName and parentName.."14", "OVERLAY")
 	iabcset.sparkles[14]:SetBlendMode("ADD")
 	iabcset.sparkles[14]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[14]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7916,7 +8002,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[14]:SetSize(10, 10)
 	iabcset.sparkles[14]:Hide()
 
-	iabcset.sparkles[15] = iabcset:CreateTexture(parentName.."15", "OVERLAY")
+	iabcset.sparkles[15] = iabcset:CreateTexture(parentName and parentName.."15", "OVERLAY")
 	iabcset.sparkles[15]:SetBlendMode("ADD")
 	iabcset.sparkles[15]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[15]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -7925,7 +8011,7 @@ ClassicUI.CreateClassicAutoCastShine = function(iActionButton)
 	iabcset.sparkles[15]:SetSize(7, 7)
 	iabcset.sparkles[15]:Hide()
 
-	iabcset.sparkles[16] = iabcset:CreateTexture(parentName.."16", "OVERLAY")
+	iabcset.sparkles[16] = iabcset:CreateTexture(parentName and parentName.."16", "OVERLAY")
 	iabcset.sparkles[16]:SetBlendMode("ADD")
 	iabcset.sparkles[16]:SetTexCoord(0.3984375, 0.4453125, 0.40234375, 0.44921875)
 	iabcset.sparkles[16]:SetTexture("Interface\\ItemSocketingFrame\\UI-ItemSockets")
@@ -8038,7 +8124,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 	local parentName = iActionButton:GetName()
 	local iabcsaa = CreateFrame("Frame", nil, iActionButton)
 
-	iabcsaa.spark = iabcsaa:CreateTexture(parentName.."Spark", "BACKGROUND")
+	iabcsaa.spark = iabcsaa:CreateTexture(parentName and parentName.."Spark", "BACKGROUND")
 	iabcsaa.spark:SetTexCoord(0.00781250, 0.61718750, 0.00390625, 0.26953125)
 	iabcsaa.spark:SetTexture("Interface\\SpellActivationOverlay\\IconAlert")
 	iabcsaa.spark:ClearAllPoints()
@@ -8047,7 +8133,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 	iabcsaa.spark:SetPoint("CENTER")
 	iabcsaa.spark:SetAlpha(0)
 
-	iabcsaa.innerGlow = iabcsaa:CreateTexture(parentName.."InnerGlow", "ARTWORK")
+	iabcsaa.innerGlow = iabcsaa:CreateTexture(parentName and parentName.."InnerGlow", "ARTWORK")
 	iabcsaa.innerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 	iabcsaa.innerGlow:SetTexture("Interface\\SpellActivationOverlay\\IconAlert")
 	iabcsaa.innerGlow:ClearAllPoints()
@@ -8056,7 +8142,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 	iabcsaa.innerGlow:SetPoint("CENTER")
 	iabcsaa.innerGlow:SetAlpha(0)
 
-	iabcsaa.innerGlowOver = iabcsaa:CreateTexture(parentName.."InnerGlowOver", "ARTWORK")
+	iabcsaa.innerGlowOver = iabcsaa:CreateTexture(parentName and parentName.."InnerGlowOver", "ARTWORK")
 	iabcsaa.innerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 	iabcsaa.innerGlowOver:SetTexture("Interface\\SpellActivationOverlay\\IconAlert")
 	iabcsaa.innerGlowOver:ClearAllPoints()
@@ -8064,7 +8150,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 	iabcsaa.innerGlowOver:SetPoint("BOTTOMRIGHT", iabcsaa.innerGlow, "BOTTOMRIGHT")
 	iabcsaa.innerGlowOver:SetAlpha(0)
 
-	iabcsaa.outerGlow = iabcsaa:CreateTexture(parentName.."OuterGlow", "ARTWORK")
+	iabcsaa.outerGlow = iabcsaa:CreateTexture(parentName and parentName.."OuterGlow", "ARTWORK")
 	iabcsaa.outerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 	iabcsaa.outerGlow:SetTexture("Interface\\SpellActivationOverlay\\IconAlert")
 	iabcsaa.outerGlow:ClearAllPoints()
@@ -8073,7 +8159,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 	iabcsaa.outerGlow:SetPoint("CENTER")
 	iabcsaa.outerGlow:SetAlpha(0)
 
-	iabcsaa.outerGlowOver = iabcsaa:CreateTexture(parentName.."OuterGlowOver", "ARTWORK")
+	iabcsaa.outerGlowOver = iabcsaa:CreateTexture(parentName and parentName.."OuterGlowOver", "ARTWORK")
 	iabcsaa.outerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 	iabcsaa.outerGlowOver:SetTexture("Interface\\SpellActivationOverlay\\IconAlert")
 	iabcsaa.outerGlowOver:ClearAllPoints()
@@ -8081,7 +8167,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 	iabcsaa.outerGlowOver:SetPoint("BOTTOMRIGHT", iabcsaa.outerGlow, "BOTTOMRIGHT")
 	iabcsaa.outerGlowOver:SetAlpha(0)
 
-	iabcsaa.ants = iabcsaa:CreateTexture(parentName.."Ants", "OVERLAY")
+	iabcsaa.ants = iabcsaa:CreateTexture(parentName and parentName.."Ants", "OVERLAY")
 	iabcsaa.ants:SetTexture("Interface\\SpellActivationOverlay\\IconAlertAnts")
 	iabcsaa.ants:ClearAllPoints()
 	iabcsaa.ants:SetAllPoints(iabcsaa)
@@ -8102,7 +8188,8 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 		local cooldown = button.cooldown
 		-- we need some threshold to avoid dimming the glow during the gdc
 		-- (using 1500 exactly seems risky, what if casting speed is slowed or something?)
-		if (cooldown and cooldown:IsShown()) then
+		local cooldownShown = cooldown and cooldown:IsShown()
+		if (issecretvalue(cooldownShown) or cooldownShown) then
 			local isInCooldown = true
 			local isOnGCD = true
 			if (button.action) then
@@ -8111,15 +8198,19 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 					local actionInfoType, actionInfoID, actionInfoSubType = GetActionInfo(button.action)
 					if issecretvalue(actionCooldownInfo.duration) then
 						if actionInfoType == "spell" or actionInfoSubType == "spell" or actionInfoSubType == "pet" then
-							isInCooldown = actionCooldownInfo.timeUntilEndOfStartRecovery ~= nil
+							isInCooldown = actionCooldownInfo.isActive
 							isOnGCD = actionCooldownInfo.isOnGCD
 						elseif actionInfoType == "item" then
 							local _, durationSeconds = C_Item_GetItemCooldown(actionInfoID)
 							isInCooldown = durationSeconds > 0
 							isOnGCD = durationSeconds > 0 and durationSeconds <= 3.0
 						else
-							local duration = C_ActionBar_GetActionCooldownDuration(button.action)
-							self:SetAlpha(duration:EvaluateRemainingDuration(ClassicUI.ClassicSpellActivationAlertCurve))
+							local durationObject = C_ActionBar_GetActionCooldownDuration(button.action)
+							if durationObject then
+								self:SetAlpha(durationObject:EvaluateRemainingDuration(ClassicUI.ClassicSpellActivationAlertCurve))
+							else
+								self:SetAlpha(1.0)
+							end
 							return
 						end
 					else
@@ -8136,7 +8227,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 					local spellCooldownInfo = C_Spell_GetSpellCooldown(button.spellID)
 					if spellCooldownInfo then
 						if issecretvalue(spellCooldownInfo.duration) then
-							isInCooldown = spellCooldownInfo.timeUntilEndOfStartRecovery ~= nil
+							isInCooldown = spellCooldownInfo.isActive
 							isOnGCD = spellCooldownInfo.isOnGCD
 						else
 							isInCooldown = spellCooldownInfo.duration > 0
@@ -8392,7 +8483,7 @@ ClassicUI.CreateClassicSpellActivationAlertFrame = function(iActionButton)
 
 	-- ClassicSpellActivationAlertReduced
 	local iabcsaar = CreateFrame("Frame", nil, iActionButton)
-	iabcsaar.glow = iabcsaar:CreateTexture(parentName.."ReducedGlow", "ARTWORK")
+	iabcsaar.glow = iabcsaar:CreateTexture(parentName and parentName.."ReducedGlow", "ARTWORK")
 	iabcsaar.glow:SetTexture("Interface\\Addons\\ClassicUI\\Textures\\ClassicSpellActivationAlertReduced")
 	iabcsaar.glow:SetTexCoord(0, 0.765625, 0, 0.765625)
 	iabcsaar.glow:SetSize(41, 41)
@@ -8475,7 +8566,7 @@ ClassicUI.RestoreModernLayoutActionButton = function(iActionButton, typeActionBu
 			iabchkt:SetSize(31.6, 30.9)
 		end
 	end
-	local iabit = _G[name.."Icon"]
+	local iabit = name and _G[name.."Icon"] or iActionButton.icon
 	if (iabit ~= nil) then
 		if (typeActionButton == 6) then
 			iabit:SetTexCoord(0, 0, 0, 1, 1, 0, 1, 1)
@@ -8486,7 +8577,7 @@ ClassicUI.RestoreModernLayoutActionButton = function(iActionButton, typeActionBu
 			iabit:SetSize(30, 30)
 		end
 	end
-	local iabctt = _G[name.."Count"]
+	local iabctt = name and _G[name.."Count"] or iActionButton.Count
 	if (iabctt ~= nil) then
 		iabctt:ClearAllPoints()
 		if (typeActionButton <= 2 or typeActionButton == 7) then
@@ -8495,7 +8586,7 @@ ClassicUI.RestoreModernLayoutActionButton = function(iActionButton, typeActionBu
 			iabctt:SetPoint("BOTTOMRIGHT", iActionButton, "BOTTOMRIGHT", -3, 1)
 		end
 	end
-	local iabbt = _G[name.."Border"]
+	local iabbt = name and _G[name.."Border"] or iActionButton.Border
 	if (iabbt ~= nil) then
 		iabbt:SetAtlas("UI-HUD-ActionBar-IconFrame-Border")
 		iabbt:SetBlendMode("BLEND")
@@ -8512,7 +8603,7 @@ ClassicUI.RestoreModernLayoutActionButton = function(iActionButton, typeActionBu
 			iabbt:SetSize(31.6, 30.9)
 		end
 	end
-	local iabHt = _G[name.."HotKey"]
+	local iabHt = name and _G[name.."HotKey"] or iActionButton.HotKey
 	if (iabHt ~= nil) then
 		iabHt:ClearAllPoints()
 		if (typeActionButton <= 2 or typeActionButton == 7) then
@@ -8527,7 +8618,7 @@ ClassicUI.RestoreModernLayoutActionButton = function(iActionButton, typeActionBu
 			iabHt:SetFont(iabHt_f1, iabHt_f2, "OUTLINE")
 		end
 	end
-	local iabcdt = _G[name.."Cooldown"] or iActionButton.cooldown
+	local iabcdt = name and _G[name.."Cooldown"] or iActionButton.cooldown
 	if (iabcdt ~= nil) then
 		iabcdt:ClearAllPoints()
 		if (typeActionButton <= 2 or typeActionButton == 7) then
@@ -8542,7 +8633,7 @@ ClassicUI.RestoreModernLayoutActionButton = function(iActionButton, typeActionBu
 		iabcdt:SetEdgeTexture("Interface\\Cooldown\\UI-HUD-ActionBar-SecondaryCooldown")
 		iabcdt:SetDrawBling(false)
 	end
-	local iabft = _G[name.."Flash"]
+	local iabft = name and _G[name.."Flash"] or iActionButton.Flash
 	if (iabft ~= nil) then
 		iabft:SetAtlas("UI-HUD-ActionBar-IconFrame-Flash")
 		iabft:ClearAllPoints()
@@ -8553,7 +8644,7 @@ ClassicUI.RestoreModernLayoutActionButton = function(iActionButton, typeActionBu
 			iabft:SetSize(31.6, 30.9)
 		end
 	end
-	local iabfbst = _G[name.."FlyoutBorderShadow"]
+	local iabfbst = name and _G[name.."FlyoutBorderShadow"]
 	if (iabfbst ~= nil) then
 		iabfbst:SetTexCoord(0, 0, 0, 1, 1, 0, 1, 1)
 		iabfbst:SetAtlas("UI-HUD-ActionBar-IconFrame-FlyoutBorderShadow")
@@ -8702,6 +8793,10 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 	local newBLScale = typeABprofile.scale or 1
 
 	local name = iActionButton:GetName()
+	if (iActionButton.SlotArt) then
+		iActionButton.SlotArt:ClearAllPoints()
+		iActionButton.SlotArt:SetAllPoints(iActionButton)
+	end
 	if not(typeABprofile.BLStyle0AllowNewBackgroundArt) then
 		iActionButton.SlotArt:SetAlpha(0)
 		iActionButton.SlotBackground:SetAlpha(0)
@@ -8727,6 +8822,8 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 			if (not self.SlotArt or not self.SlotBackground) then
 				return
 			end
+			self.SlotArt:ClearAllPoints()
+			self.SlotArt:SetAllPoints(self)
 			if not(typeABprofile.BLStyle0AllowNewBackgroundArt) then
 				if (self.SlotArt:IsShown()) then
 					self.SlotArt:Hide()
@@ -8832,6 +8929,33 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 		iActionButton:SetAttribute("flyoutDirection", "UP")
 	elseif (typeActionButton == 2) then
 		iActionButton:SetAttribute("flyoutDirection", "LEFT")
+	end
+	if (iActionButton.cooldown) then
+		local iabscaf = iActionButton.SpellCastAnimFrame
+		local swipeAlpha = (typeABprofile.BLStyle == 1) and typeABprofile.BLStyle1CooldownFrameAlpha or typeABprofile.BLStyle0CooldownFrameAlpha
+		if (((typeABprofile.BLStyle == 1) or typeABprofile.BLStyle0UseNewSpellCastAnimFrame) and iabscaf and iabscaf:IsShown()) then
+			swipeAlpha = 0
+		end
+		iActionButton.cooldown:SetSwipeColor(0, 0, 0, swipeAlpha)
+		if (iabscaf and type(iActionButton.PlaySpellCastAnim) == "function" and not ClassicUI.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[iActionButton]) then
+			hooksecurefunc(iActionButton, "PlaySpellCastAnim", function(self)
+				if ClassicUI.databaseCleaned then return end	-- [DB Integrity Check]
+				local profile = ClassicUI.GetActionButtonBarsConfig(self, typeActionButton)
+				if ((profile.BLStyle == 0) and not(profile.BLStyle0UseNewSpellCastAnimFrame)) then
+					-- Blizzard hides the swipe during casts even when ClassicUI hides the cast animation
+					self.cooldown:SetSwipeColor(0, 0, 0, profile.BLStyle0CooldownFrameAlpha)
+				end
+			end)
+			iabscaf:HookScript("OnHide", function(self)
+				if ClassicUI.databaseCleaned then return end	-- [DB Integrity Check]
+				-- Restore the selected alpha after Blizzard resets the swipe color
+				local button = self:GetParent()
+				local profile = ClassicUI.GetActionButtonBarsConfig(button, typeActionButton)
+				local alpha = (profile.BLStyle == 1) and profile.BLStyle1CooldownFrameAlpha or profile.BLStyle0CooldownFrameAlpha
+				button.cooldown:SetSwipeColor(0, 0, 0, alpha)
+			end)
+			ClassicUI.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[iActionButton] = true
+		end
 	end
 	if (typeABprofile.BLStyle == 1) then
 		-- Modern Layout
@@ -9038,7 +9162,7 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 				end
 			end
 		end
-		local iabit = _G[name.."Icon"]
+		local iabit = name and _G[name.."Icon"] or iActionButton.icon
 		if (iabit ~= nil) then
 			if (typeActionButton == 7) then
 				iabit:SetSize(52, 52)
@@ -9051,12 +9175,12 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 				iabit:SetSize(36, 36)
 			end
 		end
-		local iabctt = _G[name.."Count"]
+		local iabctt = name and _G[name.."Count"] or iActionButton.Count
 		if (iabctt ~= nil) then
 			iabctt:ClearAllPoints()
 			iabctt:SetPoint("BOTTOMRIGHT", iActionButton, "BOTTOMRIGHT", -2, 2)
 		end
-		local iabbt = _G[name.."Border"]
+		local iabbt = name and _G[name.."Border"] or iActionButton.Border
 		if (iabbt ~= nil) then
 			iabbt:SetSize(62, 62)
 			iabbt:SetAtlas(nil)
@@ -9071,7 +9195,7 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 			iabbt:ClearAllPoints()
 			iabbt:SetPoint("CENTER", iActionButton, "CENTER", 0, 0)
 		end
-		local iabHt = _G[name.."HotKey"]
+		local iabHt = name and _G[name.."HotKey"] or iActionButton.HotKey
 		if (iabHt ~= nil) then
 			if (typeABprofile.BLStyle0UseOldHotKeyTextStyle) then
 				iabHt:SetSize(36, 10)
@@ -9099,7 +9223,7 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 				end
 			end
 		end
-		local iabcdt = _G[name.."Cooldown"] or iActionButton.cooldown
+		local iabcdt = name and _G[name.."Cooldown"] or iActionButton.cooldown
 		if (iabcdt ~= nil) then
 			if (typeActionButton == 3) then
 				iabcdt:SetSize(33, 33)
@@ -9121,7 +9245,7 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 				iabcdt:SetDrawBling(false)
 			end
 		end
-		local iabft = _G[name.."Flash"]
+		local iabft = name and _G[name.."Flash"] or iActionButton.Flash
 		if (iabft ~= nil) then
 			if (typeActionButton == 7) then
 				iabft:SetSize(52, 52)
@@ -9139,7 +9263,7 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 			iabft:ClearAllPoints()
 			iabft:SetAllPoints(iActionButton)
 		end
-		local iabfbst = _G[name.."FlyoutBorderShadow"]
+		local iabfbst = name and _G[name.."FlyoutBorderShadow"]
 		if (iabfbst ~= nil) then
 			iabfbst:SetSize(48, 48)
 			iabfbst:SetAtlas(nil)
@@ -9266,9 +9390,9 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 			iabfbgt:SetPoint("BOTTOMRIGHT", iActionButton, "BOTTOMRIGHT", 15, -15)
 			iabfbgt:Show()
 		end
-		local iabfbt = _G[name.."FlyoutBorder"]
+		local iabfbt = iActionButton.FlyoutBorder or (name and _G[name.."FlyoutBorder"])
 		if (not iabfbt) then
-			iabfbt = iActionButton:CreateTexture(name.."FlyoutBorder")
+			iabfbt = iActionButton:CreateTexture(name and name.."FlyoutBorder")
 			iActionButton.FlyoutBorder = iabfbt
 		end
 		iabfbt:SetSize(42, 42)
@@ -9302,7 +9426,7 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 						end
 					end
 					local hotkey = self.HotKey
-					local key = GetBindingKey(actionButtonType..id) or GetBindingKey("CLICK "..self:GetName()..":LeftButton")
+					local key = GetBindingKey(actionButtonType..id) or (name and GetBindingKey("CLICK "..name..":LeftButton"))
 					local text = GetBindingText(key, 1)
 					if (text ~= "") then
 						hotkey:ClearAllPoints()
@@ -9477,17 +9601,6 @@ ClassicUI.LayoutActionButton = function(iActionButton, typeActionButton)
 			if not(typeABprofile.BLStyle0UseNewSpellCastAnimFrame) then
 				iabscaf:SetAlpha(0)
 				iabscaf:SetScale(1)
-				if (type(iActionButton.PlaySpellCastAnim) == "function") then
-					if not ClassicUI.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[iActionButton] then
-						hooksecurefunc(iActionButton, "PlaySpellCastAnim", function(self, actionButtonCastType)
-							--if ClassicUI.databaseCleaned then return end	-- not needed because typeABprofile is an upvalue local table variable (the upvalue table can become empty but never nil, not an issue)
-							if ((typeABprofile.BLStyle == 0) and not(typeABprofile.BLStyle0UseNewSpellCastAnimFrame)) then
-								self.cooldown:SetSwipeColor(0, 0, 0, 1)
-							end
-						end)
-						ClassicUI.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[iActionButton] = true
-					end
-				end
 			else
 				iabscaf:SetAlpha(1)
 				iabscaf:SetScale(ClassicUI.ACTIONBUTTON_NEWLAYOUT_SCALE)
@@ -9629,13 +9742,8 @@ ClassicUI.LayoutGroupActionButtons = function(groups)
 		end
 	end
 	if (groups[6]) then
-		for i = 1, 40 do
-			local button = _G["SpellFlyoutPopupButton"..i]
-			if (button ~= nil) then
-				ClassicUI:ActionButtonProtectedApplyLayout(button, 6)
-			else
-				break
-			end
+		for _, button in ipairs(SpellFlyout.buttons) do
+			ClassicUI:ActionButtonProtectedApplyLayout(button, 6)
 		end
 	end
 	if (groups[7]) then
@@ -9754,21 +9862,16 @@ function ClassicUI:InitActionButtonInfoCache()
 		self.cached_ActionButtonInfo.currentScale[_G["OverrideActionBarButton"..i]] = 1
 		self.cached_ActionButtonInfo.currLayout[_G["OverrideActionBarButton"..i]] = 1
 	end
-	for i = 1, 40 do
-		local button = _G["SpellFlyoutPopupButton"..i]
-		if (button ~= nil) then
-			self.cached_ActionButtonInfo.hooked_UpdateButtonArt[button] = false
-			self.cached_ActionButtonInfo.hooked_UpdateHotkeys[button] = false
-			self.cached_ActionButtonInfo.hooked_UpdateFlyout[button] = false
-			self.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[button] = false
-			self.cached_ActionButtonInfo.hooked_UpdateAssistedCombatRotationFrame[button] = false
-			self.cached_ActionButtonInfo.spellActivationAlertAdjusted[button] = false
-			self.cached_ActionButtonInfo.typeActionButton[button] = 6
-			self.cached_ActionButtonInfo.currentScale[button] = 1
-			self.cached_ActionButtonInfo.currLayout[button] = 1
-		else
-			break
-		end
+	for _, button in ipairs(SpellFlyout.buttons) do
+		self.cached_ActionButtonInfo.hooked_UpdateButtonArt[button] = false
+		self.cached_ActionButtonInfo.hooked_UpdateHotkeys[button] = false
+		self.cached_ActionButtonInfo.hooked_UpdateFlyout[button] = false
+		self.cached_ActionButtonInfo.hooked_PlaySpellCastAnim[button] = false
+		self.cached_ActionButtonInfo.hooked_UpdateAssistedCombatRotationFrame[button] = false
+		self.cached_ActionButtonInfo.spellActivationAlertAdjusted[button] = false
+		self.cached_ActionButtonInfo.typeActionButton[button] = 6
+		self.cached_ActionButtonInfo.currentScale[button] = 1
+		self.cached_ActionButtonInfo.currLayout[button] = 1
 	end
 	self.cached_ActionButtonInfo.hooked_UpdateButtonArt[PossessButton1] = false
 	self.cached_ActionButtonInfo.hooked_UpdateButtonArt[PossessButton2] = false
@@ -9798,7 +9901,7 @@ end
 function ClassicUI.BottomManagedFrameContainer_Relocate()
 	if (not(InCombatLockdown()) or not(BottomManagedFrameContainer:IsProtected())) then
 		BottomManagedFrameContainer:ClearAllPoints()
-		BottomManagedFrameContainer:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, MAIN_ACTION_BAR_DEFAULT_OFFSET_Y + 100)
+		BottomManagedFrameContainer:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, MAIN_ACTION_BAR_OFFSET_Y + 100)
 	else
 		delayFunc_BottomManagedFrameContainer_Relocate = true
 		if (not fclFrame:IsEventRegistered("PLAYER_REGEN_ENABLED")) then
@@ -9817,7 +9920,10 @@ function ClassicUI:MainFunction(isLogin)
 	ClassicUI:InitActionButtonInfoCache()
 
 	-- Seems that this frame normally does not need protection (InCombatLockdown) to be moved, as long as there are no protected frames anchored to it.
-	hooksecurefunc("ManageFramePositions", ClassicUI.BottomManagedFrameContainer_Relocate)
+	if not(ClassicUI.hooked_ManageFramePositions) then
+		hooksecurefunc("ManageFramePositions", ClassicUI.BottomManagedFrameContainer_Relocate)
+		ClassicUI.hooked_ManageFramePositions = true
+	end
 	ClassicUI.BottomManagedFrameContainer_Relocate()
 
 	if InCombatLockdown() then
@@ -10311,6 +10417,23 @@ function ClassicUI:ToggleVisibilityActionButtonNames(mode)
 	end
 end
 
+-- Extra Option: LossOfControlUI. Function to set hooks for SpellFlyout frame to detect the newly created SpellFlyoutButtons
+function ClassicUI:LOCUI_HookLOCUISpellFlyout()
+	if not(DISABLELOSSOFCONTROLUI_SPELLFLYOUT_HOOKED) then
+		hooksecurefunc(SpellFlyout, "Toggle", function(self, flyoutButton)
+			if (not(self:IsShown()) or self.flyoutButton ~= flyoutButton) then
+				return
+			end
+			for _, button in ipairs(self.buttons) do
+				if (button.enableLOCCooldown) then
+					button.enableLOCCooldown = nil
+				end
+			end
+		end)
+		DISABLELOSSOFCONTROLUI_SPELLFLYOUT_HOOKED = true
+	end
+end
+
 -- Extra Option: LossOfControlUI. Main function to disable Cooldown effect on action bars caused by crowd control (CC)
 function ClassicUI:HookLossOfControlUICCRemover()
 	if (not DISABLELOSSOFCONTROLUI_HOOKED) then
@@ -10325,33 +10448,35 @@ function ClassicUI:HookLossOfControlUICCRemover()
 			end
 			local showChargeCooldown = chargeCooldown and chargeInfo and chargeInfo.isActive
 			local showNormalCooldown = normalCooldown and cooldownInfo and cooldownInfo.isActive
+			-- Using 'pcall' to gracefully handle errors due to restrictions involving existing
+			-- script handlers on the cooldown frame when calling 'SetCooldownFromDurationObject'
 			if showChargeCooldown then
 				local button = chargeCooldown and chargeCooldown:GetParent()
 				if not button or button == UIParent then return end
-				if button.action then
-					local durationObject = C_ActionBar_GetActionChargeDuration(button.action)
-					if durationObject then
-						chargeCooldown:SetCooldownFromDurationObject(durationObject)
-					end
-				elseif button.spellID then
+				if button.spellID then
 					local durationObject = C_Spell_GetSpellChargeDuration(button.spellID)
 					if durationObject then
-						chargeCooldown:SetCooldownFromDurationObject(durationObject)
+						pcall(chargeCooldown.SetCooldownFromDurationObject, chargeCooldown, durationObject)
+					end
+				elseif button.action then
+					local durationObject = C_ActionBar_GetActionChargeDuration(button.action)
+					if durationObject then
+						pcall(chargeCooldown.SetCooldownFromDurationObject, chargeCooldown, durationObject)
 					end
 				end
 			end
 			if showNormalCooldown then
 				local button = normalCooldown and normalCooldown:GetParent()
 				if not button or button == UIParent then return end
-				if button.action then
-					local durationObject = C_ActionBar_GetActionCooldownDuration(button.action)
-					if durationObject then
-						normalCooldown:SetCooldownFromDurationObject(durationObject)
-					end
-				elseif button.spellID then
+				if button.spellID then
 					local durationObject = C_Spell_GetSpellCooldownDuration(button.spellID)
 					if durationObject then
-						normalCooldown:SetCooldownFromDurationObject(durationObject)
+						pcall(normalCooldown.SetCooldownFromDurationObject, normalCooldown, durationObject)
+					end
+				elseif button.action then
+					local durationObject = C_ActionBar_GetActionCooldownDuration(button.action)
+					if durationObject then
+						pcall(normalCooldown.SetCooldownFromDurationObject, normalCooldown, durationObject)
 					end
 				end
 			end
@@ -10414,13 +10539,17 @@ function ClassicUI:HookLossOfControlUICCRemover()
 				actionButton.enableLOCCooldown = nil
 			end
 		end
-		for i = 1, 40 do
-			local actionButton = _G["SpellFlyoutPopupButton"..i]
-			if (actionButton and actionButton.enableLOCCooldown) then
+		for _, actionButton in ipairs(SpellFlyout.buttons) do
+			if (actionButton.enableLOCCooldown) then
 				actionButton.enableLOCCooldown = nil
 			end
 		end
-		DISABLELOSSOFCONTROLUI_HOOKED = true
+		-- SpellFlyoutButtons are created dynamically as needed. This needs to be monitored to apply LOCUI hooks to new ones.
+		-- Controlled in the ClassicUI 'SpellFlyout.Toggle' hook if ClassicUI core is enabled
+		if not(self:IsEnabled()) then
+			self:LOCUI_HookLOCUISpellFlyout()
+		end
+		DISABLELOSSOFCONTROLUI_HOOKED = ClassicUI or true
 	end
 end
 
@@ -10634,9 +10763,8 @@ function ClassicUI:GOC_UpdateAllActionButtons()
 			actionButton:GOCUpdateCheck()
 		end
 	end
-	for i = 1, 40 do
-		local actionButton = _G["SpellFlyoutPopupButton"..i]
-		if (actionButton and actionButton.GOCUpdateCheck) then
+	for _, actionButton in ipairs(SpellFlyout.buttons) do
+		if (actionButton.GOCUpdateCheck) then
 			actionButton:GOCUpdateCheck()
 		end
 	end
@@ -10718,12 +10846,17 @@ end
 -- Extra Option: GreyOnCooldown. Main GOC ActionButton Update function to desaturate the entire action icon when the spell is on cooldown or unusable
 ClassicUI.GOC_GOCActionButtonUpdateCheck = function(self, isOnGCD)
 	if not(self.icon) then return end
+	if (self.offSpec) then return end
 	local duration
 	local useGCDCurve = false
 	local isActive = false
 	if (self.action) then
 		if (ClassicUI.cached_db_profile.extraConfigs_GreyOnCooldownConfig_desaturateUnusableActions or ClassicUI.cached_db_profile.extraConfigs_GreyOnCooldownConfig_desaturateActionsWithoutResources) then
 			local isUsable, notEnoughMana = C_ActionBar_IsUsableAction(self.action)
+			if isUsable == nil then
+				self.icon:SetDesaturation(0)
+				return
+			end
 			if (ClassicUI.cached_db_profile.extraConfigs_GreyOnCooldownConfig_desaturateUnusableActions and not(isUsable or notEnoughMana)) then
 				self.icon:SetDesaturation(1)
 				return
@@ -10734,6 +10867,10 @@ ClassicUI.GOC_GOCActionButtonUpdateCheck = function(self, isOnGCD)
 			end
 		end
 		duration = C_ActionBar_GetActionCooldownDuration(self.action, true)
+		if not duration then
+			self.icon:SetDesaturation(0)
+			return
+		end
 		if duration:HasSecretValues() then
 			local actionInfoType, actionInfoID, actionInfoSubType = GetActionInfo(self.action)
 			if actionInfoType == "item" then
@@ -10879,7 +11016,8 @@ function ClassicUI:GOC_HookGOCActionButtonUpdate(button)
 		button.GOCUpdateCheck = ActionButton_GreyOnCooldown_UpdateCheck
 		GREYONCOOLDOWN_UPDATECHECK_SET_AB[button] = true
 	end
-	-- ActionButton essentials GOC hooks (AB hooks: OnCooldownDone, OnShow, OnHide, Update, UpdateUsable)
+	-- ActionButton essentials GOC hooks (AB hooks: OnCooldownDone, Update, UpdateUsable)
+	-- OnShow and OnHide handlers can prevent the cooldown frame from accepting secret durations
 	if button.cooldown then
 		if (GREYONCOOLDOWN_ONCOOLDOWNDONE_HOOKED_ABC == nil) then
 			GREYONCOOLDOWN_ONCOOLDOWNDONE_HOOKED_ABC = {}
@@ -10887,20 +11025,6 @@ function ClassicUI:GOC_HookGOCActionButtonUpdate(button)
 		if not(GREYONCOOLDOWN_ONCOOLDOWNDONE_HOOKED_ABC[button]) then
 			button.cooldown:HookScript("OnCooldownDone", ClassicUI.GOC_ButtonParentUpdateHookFunc)
 			GREYONCOOLDOWN_ONCOOLDOWNDONE_HOOKED_ABC[button] = true
-		end
-		if (GREYONCOOLDOWN_ONSHOW_HOOKED_ABC == nil) then
-			GREYONCOOLDOWN_ONSHOW_HOOKED_ABC = {}
-		end
-		if not(GREYONCOOLDOWN_ONSHOW_HOOKED_ABC[button]) then
-			button.cooldown:HookScript("OnShow", ClassicUI.GOC_ButtonParentUpdateHookFunc)
-			GREYONCOOLDOWN_ONSHOW_HOOKED_ABC[button] = true
-		end
-		if (GREYONCOOLDOWN_ONHIDE_HOOKED_ABC == nil) then
-			GREYONCOOLDOWN_ONHIDE_HOOKED_ABC = {}
-		end
-		if not(GREYONCOOLDOWN_ONHIDE_HOOKED_ABC[button]) then
-			button.cooldown:HookScript("OnHide", ClassicUI.GOC_ButtonParentUpdateHookFunc)
-			GREYONCOOLDOWN_ONHIDE_HOOKED_ABC[button] = true
 		end
 	end
 	if type(button.Update)=="function" then
@@ -10944,7 +11068,8 @@ function ClassicUI:GOC_HookGOCPetActionButtonUpdate(button)
 		button.GOCUpdateCheck = PetActionButton_GreyOnCooldown_UpdateCheck
 		GREYONCOOLDOWN_UPDATECHECK_SET_AB[button] = true
 	end
-	-- PetActionButton essentials GOC hooks (AB hooks: OnCooldownDone, OnShow, OnHide, Update, UpdateCooldowns)
+	-- PetActionButton essentials GOC hooks (AB hooks: OnCooldownDone, UpdateCooldown or Update)
+	-- OnShow and OnHide handlers can prevent the cooldown frame from accepting secret durations
 	if button.cooldown then
 		if (GREYONCOOLDOWN_ONCOOLDOWNDONE_HOOKED_ABC == nil) then
 			GREYONCOOLDOWN_ONCOOLDOWNDONE_HOOKED_ABC = {}
@@ -10953,30 +11078,18 @@ function ClassicUI:GOC_HookGOCPetActionButtonUpdate(button)
 			button.cooldown:HookScript("OnCooldownDone", ClassicUI.GOC_ButtonParentUpdateHookFunc)
 			GREYONCOOLDOWN_ONCOOLDOWNDONE_HOOKED_ABC[button] = true
 		end
-		if (GREYONCOOLDOWN_ONSHOW_HOOKED_ABC == nil) then
-			GREYONCOOLDOWN_ONSHOW_HOOKED_ABC = {}
-		end
-		if not(GREYONCOOLDOWN_ONSHOW_HOOKED_ABC[button]) then
-			button.cooldown:HookScript("OnShow", ClassicUI.GOC_ButtonParentUpdateHookFunc)
-			GREYONCOOLDOWN_ONSHOW_HOOKED_ABC[button] = true
-		end
-		if (GREYONCOOLDOWN_ONHIDE_HOOKED_ABC == nil) then
-			GREYONCOOLDOWN_ONHIDE_HOOKED_ABC = {}
-		end
-		if not(GREYONCOOLDOWN_ONHIDE_HOOKED_ABC[button]) then
-			button.cooldown:HookScript("OnHide", ClassicUI.GOC_ButtonParentUpdateHookFunc)
-			GREYONCOOLDOWN_ONHIDE_HOOKED_ABC[button] = true
-		end
 	end
-	if type(button.Update)=="function" then
+	local updateMethod = type(button.UpdateCooldown) == "function" and "UpdateCooldown" or "Update"
+	if type(button[updateMethod])=="function" then
 		if (GREYONCOOLDOWN_UPDATE_HOOKED_AB == nil) then
 			GREYONCOOLDOWN_UPDATE_HOOKED_AB = {}
 		end
 		if not(GREYONCOOLDOWN_UPDATE_HOOKED_AB[button]) then
-			hooksecurefunc(button, "Update", ClassicUI.GOC_ButtonUpdateHookFunc)
+			hooksecurefunc(button, updateMethod, ClassicUI.GOC_ButtonUpdateHookFunc)
 			GREYONCOOLDOWN_UPDATE_HOOKED_AB[button] = true
 		end
 	end
+	-- Blizzard updates its pet buttons through PetActionBar:UpdateCooldowns()
 	if not(GREYONCOOLDOWN_UPDATECOOLDOWNS_HOOKED_PAB) then
 		if (PetActionBar ~= nil and type(PetActionBar.UpdateCooldowns) == "function") then
 			hooksecurefunc(PetActionBar, "UpdateCooldowns", function(self)
@@ -11047,33 +11160,12 @@ end
 -- Extra Option: GreyOnCooldown. Function to set hooks for SpellFlyout frame to detect the newly created SpellFlyoutButtons
 function ClassicUI:GOC_HookGOCSpellFlyout()
 	if not(GREYONCOOLDOWN_SPELLFLYOUT_HOOKED) then
-		hooksecurefunc(SpellFlyout, "Toggle", function(self, flyoutButton, flyoutID, isActionBar, specID, showFullTooltip, reason)
-			if (not(self:IsShown()) and self.glyphActivating) then
+		hooksecurefunc(SpellFlyout, "Toggle", function(self, flyoutButton)
+			if (not(self:IsShown()) or self.flyoutButton ~= flyoutButton) then
 				return
 			end
-			if (not(self:IsShown()) and self.flyoutButton == nil) then
-				return
-			end
-			local offSpec = specID and (specID ~= 0)
-			local _, _, numSlots, isKnown = GetFlyoutInfo(flyoutID)
-			if ((not isKnown and not offSpec) or numSlots == 0) then
-				return
-			end
-			local numButtons = 0
-			for i = 1, numSlots do
-				local spellID, _, isKnownSlot, _, slotSpecID = GetFlyoutSlotInfo(flyoutID, i)
-				local visible = true
-				local petIndex, petName = GetCallPetSpellInfo(spellID)
-				if (isActionBar and petIndex and (not petName or petName == "")) then
-					visible = false
-				end
-				if (((not offSpec or slotSpecID == 0) and visible and isKnownSlot) or (offSpec and slotSpecID == specID)) then
-					local button = _G["SpellFlyoutPopupButton"..numButtons+1]
-					if (button ~= nil) then
-						ClassicUI:GOC_HookGOCActionButtonUpdate(button)
-					end
-					numButtons = numButtons+1
-				end
+			for _, button in ipairs(self.buttons) do
+				ClassicUI:GOC_HookGOCActionButtonUpdate(button)
 			end
 		end)
 		GREYONCOOLDOWN_SPELLFLYOUT_HOOKED = true
@@ -11133,14 +11225,11 @@ function ClassicUI:GOC_HookGOCActionButtons()
 			ClassicUI:GOC_HookGOCActionButtonUpdate(actionButton)
 		end
 	end
-	for i = 1, 40 do
-		local actionButton = _G["SpellFlyoutPopupButton"..i]
-		if (actionButton) then
-			ClassicUI:GOC_HookGOCActionButtonUpdate(actionButton)
-		end
+	for _, actionButton in ipairs(SpellFlyout.buttons) do
+		ClassicUI:GOC_HookGOCActionButtonUpdate(actionButton)
 	end
 	-- SpellFlyoutButtons are created dynamically as needed. This needs to be monitored to apply GOC hooks to new ones.
-	-- Controlled in the ClassicUI 'SpellFlyout.Toogle' hook if ClassicUI core is enabled
+	-- Controlled in the ClassicUI 'SpellFlyout.Toggle' hook if ClassicUI core is enabled
 	if not(ClassicUI:IsEnabled()) then
 		ClassicUI:GOC_HookGOCSpellFlyout()
 	end
@@ -11239,7 +11328,7 @@ function ClassicUI:HookOpenGuildPanelMode()
 
 		-- Set GuildMicroButton click specific hook
 		GuildMicroButton:HookScript('OnClick', function(self, button)
-			if (not InCombatLockdown()) then
+			if (not InCombatLockdown() and not KeybindFrames_InQuickKeybindMode()) then
 				if (button == 'RightButton') then
 					if (ClassicUI.cached_db_profile.extraConfigs_GuildPanelMode_rightClickMicroButtonOpenOldMenu) then	-- cached db value
 						if not(ClassicUI.cached_db_profile.extraConfigs_GuildPanelMode_defaultOpenOldMenu) then	-- cached db value

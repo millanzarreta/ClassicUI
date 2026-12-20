@@ -18,7 +18,9 @@ end
 
 function CUI_GuildInfoFrame_OnEvent(self, event, arg1)
 	if ( event == "GUILD_MOTD" ) then
-		CUI_GuildInfoMOTD:SetText(arg1, true);	--Ignores markup.
+		if not(issecretvalue(arg1)) then
+			CUI_GuildInfoMOTD:SetText(arg1, true);	--Ignores markup.
+		end
 	elseif ( event == "GUILD_ROSTER_UPDATE" ) then
 		CUI_GuildInfoFrame_UpdatePermissions();
 		CUI_GuildInfoFrame_UpdateText();
@@ -154,7 +156,9 @@ function CUI_GuildTextEditFrame_Show(editType)
 	elseif ( editType == "info" ) then
 		CUI_GuildTextEditFrame:SetHeight(295);
 		CUI_GuildTextEditBox:SetMaxLetters(500);
-		CUI_GuildTextEditBox:SetText(C_GuildInfo.GetInfoText());
+		if not(InCombatLockdown()) then
+			CUI_GuildTextEditBox:SetText(C_GuildInfo.GetInfoText());
+		end
 		CUI_GuildTextEditFrameTitle:SetText(GUILD_INFO_EDITLABEL);
 		CUI_GuildTextEditBox:SetScript("OnEnterPressed", nil);
 	end
